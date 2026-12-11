@@ -272,6 +272,14 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
 .wk-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 6px 2px 11px;margin:0 6px 6px 0;border-radius:16px;background:rgba(255,255,255,.75);border:0.5px solid var(--line)}
 .wk-chip .wk-del{width:17px;height:17px;line-height:15px;padding:0;border-radius:50%;border:0;background:var(--tint);color:var(--rose);font-size:13px;cursor:pointer}
 .wk-chip .wk-del:hover{background:var(--rose);color:#fff}
+.wk-last{font-size:var(--xs);line-height:1.9;margin:0 0 var(--s3);padding:var(--s2) var(--s2);border-radius:12px;
+  background:rgba(255,247,240,.6);border:0.5px dashed rgba(154,143,128,.5)}
+.wk-last .wk-last-head{color:#9a8f80;margin-bottom:3px}
+.wk-last .wk-last-chip{display:inline-block;padding:1px 9px;margin:0 6px 5px 0;border-radius:14px;
+  background:rgba(255,255,255,.7);border:0.5px solid var(--line)}
+.wk-last .wk-last-chip.dup{background:var(--tint);color:var(--rose)}
+.wk-last .wk-last-chip.dup::after{content:" 本周又有";font-size:var(--xs);opacity:.8}
+.badges .b.last{background:rgba(154,143,128,.16);color:#8a7f70}
 .wk-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--s3)}
 .wk-cat h4{margin:0 0 var(--s1);font-size:var(--sm);color:var(--rose)}
 .wk-items{display:flex;gap:6px;flex-wrap:wrap}
@@ -401,10 +409,12 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
         <div class="wk-summary" id="wkSummary"></div>
         <div class="wk-actions">
           <button class="wk-recommend">按气温推荐</button>
+          <button id="wkSave">保存为上周</button>
           <button id="wkReset">一键重置</button>
         </div>
       </div>
       <div class="wk-menu" id="wkMenu"></div>
+      <div class="wk-last" id="wkLast"></div>
       <div class="wk-cats" id="wkShop"></div>
     </section>
     <dialog class="wk-dialog" id="wkDialog">
@@ -454,6 +464,8 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
           <li>「按气温推荐」读公开天气接口推断季节，弹窗勾选后<strong>只追加、不覆盖</strong>已选菜。</li>
           <li>每周食谱顿数按「荤菜道数」统计（素菜随便买、不拉高顿数）；采购清单里成品整菜按份、普通菜拆配料按顿。</li>
           <li>每周食谱里每道已选菜带「×」删除按钮，点它把菜从 <code>weekly</code> 移除，并同步主清单卡片的选中态；「一键重置」清空全部。</li>
+          <li>本周菜定好后点「保存为上周」：把 <code>weekly</code> 整份存入 <code>lastWeek</code>（localStorage 键 <code>foodList_lastWeek</code>，只存最近一周、再次保存会覆盖），随后清空 <code>weekly</code> 开始选下周。</li>
+          <li>周食谱页顶部「上周吃过」列出上周菜名；其中本周又选的会加底色提示，方便换菜避免连续重复。主清单卡片对上周吃过的菜显示「上周吃过」灰标作避重参考。导出/导入含 <code>weekly</code> 与 <code>lastWeek</code>。</li>
           <li>候选栏三档态度：喜欢=加入美食清单、不感兴趣、不喜欢；点任一档后该菜从候选消失并写入对应存档，可从「管理候选」查看态度或恢复为候选。</li>
         </ul>
         <h4>六、添加新菜的标准流程</h4>
@@ -964,7 +976,25 @@ const SUGGEST = [
 ["肉末炒玉米", "家常菜", "肉末清炒玉米粒", "猪肉|蔬菜|炒菜|咸鲜", "猪肉末、玉米、青椒、姜蒜、生抽"],
 ["肉末粥", "粤菜/潮汕", "肉末煲粥，绵滑暖胃", "猪肉|米饭|汤羹|清淡", "猪肉末、大米、姜丝、葱、生抽"],
 ["蒜薹肉末", "家常菜", "蒜薹炒肉末，脆嫩咸香", "猪肉|蔬菜|炒菜|咸鲜", "猪肉末、蒜薹、姜蒜、生抽、油"],
-["青椒肉末", "家常菜", "青椒炒肉末，下饭", "猪肉|蔬菜|炒菜|咸鲜", "猪肉末、青椒、姜蒜、生抽、油"]
+["青椒肉末", "家常菜", "青椒炒肉末，下饭", "猪肉|蔬菜|炒菜|咸鲜", "猪肉末、青椒、姜蒜、生抽、油"],
+["香菇滑鸡", "粤菜/潮汕", "香菇滑鸡，嫩滑家常", "鸡肉|菌菇|蒸菜|咸鲜", "鸡腿肉、干香菇、姜蒜、生抽、淀粉、油"],
+["豉油鸡", "粤菜/潮汕", "酱油浸鸡，咸香甜润", "鸡肉|咸鲜|卤味", "整鸡、生抽、老抽、冰糖、姜葱、八角"],
+["姜葱焗鸡", "粤菜/潮汕", "姜葱焗香，家常下饭", "鸡肉|咸鲜|炒菜", "鸡块、姜、葱、生抽、蚝油、油"],
+["手撕鸡", "家常菜", "手撕凉拌，咸香爽口", "鸡肉|凉拌|咸鲜", "鸡腿、葱姜、生抽、香油、芝麻"],
+["可乐鸡翅", "家常菜", "可乐焖鸡翅，甜香", "鸡肉|甜口|炖煮", "鸡翅、可乐、生抽、姜、料酒"],
+["酱爆鸡丁", "京津冀/鲁菜", "酱爆鸡丁，浓香下饭", "鸡肉|咸鲜|炒菜", "鸡胸肉、甜面酱、黄瓜、葱姜、油"],
+["小鸡炖蘑菇", "东北", "小鸡炖蘑菇，东北名菜", "鸡肉|菌菇|炖煮|咸鲜", "土鸡、干榛蘑、粉条、姜葱、酱油"],
+["干锅鸡", "川渝", "干锅鸡，香辣下饭", "鸡肉|麻辣|炒菜", "鸡块、干辣椒、花椒、洋葱、姜蒜、豆瓣酱"],
+["芋儿鸡", "川渝", "芋头烧鸡，软糯入味", "鸡肉|麻辣|炖煮", "鸡块、芋头、干辣椒、花椒、姜蒜、豆瓣酱"],
+["叫花鸡", "江浙沪", "荷叶叫花鸡，酥烂", "鸡肉|咸鲜|蒸菜", "整鸡、荷叶、火腿、姜葱、料酒、盐"],
+["醉鸡", "江浙沪", "酒香醉鸡，清淡鲜美", "鸡肉|凉拌|咸鲜", "鸡腿、黄酒、盐、姜葱、花椒"],
+["板栗烧鸡", "江浙沪", "板栗烧鸡，甜糯家常", "鸡肉|甜口|炖煮", "鸡块、板栗、生抽、冰糖、姜葱、油"],
+["鸡豆花", "川渝", "鸡茸豆花，清淡汤羹", "鸡肉|汤羹|清淡", "鸡胸肉、蛋清、淀粉、高汤、盐"],
+["砂锅鸡", "家常菜", "砂锅焖鸡，暖身家常", "鸡肉|炖煮|咸鲜", "鸡块、砂锅、姜葱、生抽、料酒、香菇"],
+["香菇鸡煲", "粤菜/潮汕", "香菇鸡煲，浓香下饭", "鸡肉|菌菇|炖煮|咸鲜", "鸡块、香菇、姜蒜、蚝油、生抽、油"],
+["麻油鸡", "中国台湾", "麻油鸡，姜香进补", "鸡肉|汤羹|咸鲜", "鸡块、黑麻油、姜、米酒、盐"],
+["竹笋炒鸡", "家常菜", "竹笋炒鸡，清鲜下饭", "鸡肉|笋|炒菜|咸鲜", "鸡块、竹笋、青椒、姜蒜、生抽、油"],
+["青椒鸡丝", "家常菜", "青椒炒鸡丝，清淡快手", "鸡肉|蔬菜|炒菜|咸鲜", "鸡胸肉、青椒、姜蒜、生抽、淀粉、油"]
 
 ];
 
@@ -1005,9 +1035,13 @@ try{const v=localStorage.getItem("foodList_dislikedSug");if(v!==null)dislikedSug
 const sugByName=new Map(SUGGEST.map(s=>[s[0],s]));
 [...rejectedSug].forEach(n=>{const s=sugByName.get(n);if(s&&/不喜欢/.test(s[2]||"")){dislikedSug.add(n);rejectedSug.delete(n)}});
 const WEEK_KEY="foodList_weekly";
+const LASTWEEK_KEY="foodList_lastWeek";
 let weekly=new Set();
 try{weekly=new Set(JSON.parse(localStorage.getItem(WEEK_KEY)||"[]"))}catch(e){}
 function saveWeekly(){try{localStorage.setItem(WEEK_KEY,JSON.stringify([...weekly]))}catch(e){}}
+let lastWeek=new Set();
+try{lastWeek=new Set(JSON.parse(localStorage.getItem(LASTWEEK_KEY)||"[]"))}catch(e){}
+function saveLastWeek(){try{localStorage.setItem(LASTWEEK_KEY,JSON.stringify([...lastWeek]))}catch(e){}}
 let weather={season:currentSeason(),temp:null,city:"",source:"日期"};
 let weatherCache=null;
 const decorate=d=>({...d,seasons:seasonOf(d),heat:heatOf(d),oil:oilOf(d),cold:coldOf(d),meal:mealOf(d),kind:kindOf(d)});
@@ -1236,6 +1270,11 @@ function renderWeekly(){
   document.getElementById("wkMenu").innerHTML=chosen.length
     ?chosen.map(d=>`<span class="wk-chip">${esc(d.name)}<button class="wk-del" data-del-name="${esc(d.name)}" title="从食谱移除" data-edit>×</button></span>`).join("")
     :`<div class="wk-empty">还没有选菜</div>`;
+  const lastName=[...lastWeek];
+  document.getElementById("wkLast").innerHTML=lastName.length
+    ?`<div class="wk-last-head">上周吃过 ${lastName.length} 道（灰底是本周又选的，可换换）：</div>`+
+      lastName.map(n=>`<span class="wk-last-chip ${weekly.has(n)?"dup":""}">${esc(n)}</span>`).join("")
+    :``;
   document.querySelectorAll(".wk-del").forEach(b=>b.onclick=()=>{
     if(!requireEdit())return;
     const name=b.dataset.delName;
@@ -1326,6 +1365,7 @@ function render(){
         (d.cold?`<span class="b" title="冷菜">🧊</span>`:"");
       const ready=isReadyName(d.name);
       const badges=`<span class="b ${st===2?"love":st===1?"ok":st===3?"try":"no"}">${STATUS[st]}</span>`+
+        (lastWeek.has(d.name)?`<span class="b last">上周吃过</span>`:"")+
         (ready?`<span class="b ready">成品</span>`:"")+
         `<span class="b">${esc(d.kind)}</span>`+(d.meal!=="正餐"?`<span class="b">${esc(d.meal)}</span>`:"")+
         [...d.tags.slice(0,3),...d.seasons.slice(0,2)].map(t=>`<span class="b">${esc(t)}</span>`).join("");
@@ -1417,6 +1457,14 @@ document.getElementById("reset").onclick=()=>{
   document.getElementById("q").value="";render();
 };
 document.getElementById("viewTabs").onclick=e=>{const b=e.target.closest(".viewtab");if(b)setView(b.dataset.v)};
+document.getElementById("wkSave").onclick=()=>{
+  if(!requireEdit())return;
+  if(!weekly.size){alert("本周还没选菜，无法保存为上周");return}
+  if(!confirm("把当前本周菜谱存为「上周」，并清空本周开始选下周？\n原来的上周记录会被覆盖。"))return;
+  lastWeek=new Set(weekly);saveLastWeek();
+  weekly.clear();saveWeekly();
+  render();renderWeekly();
+};
 document.getElementById("wkReset").onclick=()=>{
   weekly.clear();saveWeekly();
   document.querySelectorAll("[data-wk-name]").forEach(el=>{
@@ -1449,7 +1497,7 @@ document.getElementById("addForm").onsubmit=e=>{
   save();f.reset();document.getElementById("addPanel").hidden=true;render();
 };
 document.getElementById("export").onclick=()=>{
-  const blob=new Blob([JSON.stringify({custom,hidden:[...hidden],addedSug:[...addedSug],rejectedSug:[...rejectedSug],dislikedSug:[...dislikedSug]},null,2)],{type:"application/json"});
+  const blob=new Blob([JSON.stringify({custom,hidden:[...hidden],addedSug:[...addedSug],rejectedSug:[...rejectedSug],dislikedSug:[...dislikedSug],weekly:[...weekly],lastWeek:[...lastWeek]},null,2)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="美食清单备份.json";a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
@@ -1458,7 +1506,7 @@ document.getElementById("importFile").onchange=e=>{
   if(!requireEdit())return;
   const file=e.target.files[0];if(!file)return;
   const r=new FileReader();r.onload=()=>{
-    try{const d=JSON.parse(r.result);if(Array.isArray(d.custom))custom=d.custom;if(Array.isArray(d.hidden))hidden=new Set(d.hidden);if(Array.isArray(d.addedSug))addedSug=new Set(d.addedSug);if(Array.isArray(d.rejectedSug))rejectedSug=new Set(d.rejectedSug);if(Array.isArray(d.dislikedSug))dislikedSug=new Set(d.dislikedSug);save();render();renderSuggest();alert("导入成功")}
+    try{const d=JSON.parse(r.result);if(Array.isArray(d.custom))custom=d.custom;if(Array.isArray(d.hidden))hidden=new Set(d.hidden);if(Array.isArray(d.addedSug))addedSug=new Set(d.addedSug);if(Array.isArray(d.rejectedSug))rejectedSug=new Set(d.rejectedSug);if(Array.isArray(d.dislikedSug))dislikedSug=new Set(d.dislikedSug);if(Array.isArray(d.weekly))weekly=new Set(d.weekly);if(Array.isArray(d.lastWeek))lastWeek=new Set(d.lastWeek);save();saveWeekly();saveLastWeek();render();renderSuggest();renderWeekly();alert("导入成功")}
     catch(err){alert("导入失败：文件格式不对")}
   };r.readAsText(file);
 };
