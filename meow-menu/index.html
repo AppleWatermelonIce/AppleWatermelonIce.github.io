@@ -18,6 +18,8 @@
 }
 *{box-sizing:border-box}
 html,button,.chip,summary,input,select,textarea{cursor:var(--cat-gif) 32 32,auto}
+#mouse-cat{position:fixed;left:0;top:0;width:64px;height:64px;pointer-events:none;z-index:99999;opacity:0;transform:translate3d(-200px,-200px,0);transition:opacity .15s}
+.mouse-cat-on,.mouse-cat-on button,.mouse-cat-on .chip,.mouse-cat-on summary,.mouse-cat-on input,.mouse-cat-on select,.mouse-cat-on textarea{cursor:none}
 body{margin:0;color:var(--ink);background:var(--base);overflow-x:hidden;
   font:var(--sm)/1.6 "YouYuan","幼圆","STHupo","华文琥珀","PingFang SC","Microsoft YaHei",sans-serif;
   -webkit-font-smoothing:antialiased}
@@ -148,7 +150,7 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
   .stats{gap:4px var(--s2)}
 }
 @media(max-width:400px){.grid{grid-template-columns:1fr}}
-@media(max-width:700px),(pointer:coarse){html,button,.chip,summary,input,select,textarea{cursor:auto}}
+@media(max-width:700px),(pointer:coarse){html,button,.chip,summary,input,select,textarea,.mouse-cat-on,.mouse-cat-on button,.mouse-cat-on .chip,.mouse-cat-on summary,.mouse-cat-on input,.mouse-cat-on select,.mouse-cat-on textarea{cursor:auto}#mouse-cat{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.float-cat{animation:none;transform:translateX(8px)}.corner-cat{animation:none}}
 
 </style>
@@ -957,6 +959,23 @@ render();renderSuggest();initEditGate();
   if (!reduce) frame();
   let timer;
   addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(build, 150); });
+})();
+
+// 桌面端：用跟随鼠标的图片播放 GIF 动画（CSS cursor 只显示静态首帧）
+(()=>{
+  if(matchMedia('(pointer:coarse)').matches||matchMedia('(max-width:700px)').matches) return;
+  const css=getComputedStyle(document.documentElement).getPropertyValue('--cat-gif');
+  const mm=css.match(/base64,([^"')]+)/);
+  if(!mm) return;
+  const img=document.createElement('img');
+  img.id='mouse-cat'; img.src='data:image/gif;base64,'+mm[1];
+  document.body.appendChild(img);
+  document.documentElement.classList.add('mouse-cat-on');
+  const move=(x,y)=>{img.style.transform=`translate3d(${x-32}px,${y-32}px,0)`;img.style.opacity='1'};
+  addEventListener('pointermove',e=>move(e.clientX,e.clientY),{passive:true});
+  addEventListener('pointerdown',e=>move(e.clientX,e.clientY),{passive:true});
+  addEventListener('pointerleave',()=>img.style.opacity='0');
+  addEventListener('blur',()=>img.style.opacity='0');
 })();
 </script>
 </body>
