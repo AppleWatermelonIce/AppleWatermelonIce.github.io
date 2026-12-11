@@ -269,6 +269,9 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
 .wk-summary{display:flex;gap:var(--s2) var(--s3);flex-wrap:wrap;font-size:var(--xs)}
 .wk-summary b{color:var(--rose)}
 .wk-menu{font-size:var(--sm);line-height:1.9;margin:var(--s2) 0 var(--s3);padding-bottom:var(--s2);border-bottom:0.5px solid var(--line)}
+.wk-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 6px 2px 11px;margin:0 6px 6px 0;border-radius:16px;background:rgba(255,255,255,.75);border:0.5px solid var(--line)}
+.wk-chip .wk-del{width:17px;height:17px;line-height:15px;padding:0;border-radius:50%;border:0;background:var(--tint);color:var(--rose);font-size:13px;cursor:pointer}
+.wk-chip .wk-del:hover{background:var(--rose);color:#fff}
 .wk-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--s3)}
 .wk-cat h4{margin:0 0 var(--s1);font-size:var(--sm);color:var(--rose)}
 .wk-items{display:flex;gap:6px;flex-wrap:wrap}
@@ -416,7 +419,9 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
         <ul>
           <li>本页为单文件，所有菜品数据在 <code>&lt;script&gt;</code> 里的 <code>SEED</code> 数组，候选菜在 <code>SUGGEST</code> 数组。改菜就是改这两个数组，不是改界面。</li>
           <li>用户在本页的增删、勾选等状态存在浏览器 localStorage（导出/导入按钮即备份恢复），刷新不丢，但换设备需导出导入。</li>
-          <li>默认已通过/已拒绝的候选由 <code>DEFAULT_ADDED_SUG</code> / <code>DEFAULT_REJECTED_SUG</code> 决定。</li>
+          <li>候选态度分三套存档：<code>addedSug</code>=喜欢（已加入美食清单）、<code>rejectedSug</code>=不感兴趣、<code>dislikedSug</code>=不喜欢。三者都从候选池排除、不再重复推荐；默认值分别由 <code>DEFAULT_ADDED_SUG</code> / <code>DEFAULT_REJECTED_SUG</code> 决定，dislikedSug 默认空。</li>
+          <li>「喜欢」=加入美食清单：点后在 SEED 之外以 <code>custom</code> 形式新增（状态2=喜欢、带 <code>fromSug</code>/<code>sugName</code>），并从候选消失。恢复为候选时会同时删掉这份 custom。</li>
+          <li>导出/导入含 <code>addedSug/rejectedSug/dislikedSug</code> 三套存档；旧数据里「不感兴趣/不喜欢」曾合并在 rejectedSug，加载时按推荐理由含「不喜欢」字样自动迁到 dislikedSug。</li>
         </ul>
         <h4>二、SEED 每行六个字段</h4>
         <ul>
@@ -430,6 +435,9 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
           <li>配料用顿号 <code>、</code> 分隔，只写决定这道菜的关键料；盐、油、糖等通用调料不写。</li>
           <li>全清单不使用「香菜」，任何新菜都不要写香菜。</li>
           <li>括号内说明在采购统计时会自动去掉（如「吊龙（牛肉）」只按「吊龙」计）。</li>
+          <li>周食谱采购分类由 <code>ingGroup()</code> 判定，顺序：精确表 <code>ING_EXACT</code> → 肉类 <code>MEAT_ING</code> → 主食 <code>STAPLE_ING</code> → 调料 <code>SEASON_ING</code> → 其余素菜。</li>
+          <li>新增配料若含调味字却属素菜/主食（如洋葱、蒜苗、蒜薹、青蒜、鸡油饭、醋饭），或含肉字却属素菜/调料（如牛肝菌、鸡枞、蟹味菇、蒸鱼豉油、鱼露），必须在 <code>ING_EXACT</code> 里精确登记，避免子串误判。</li>
+          <li>核对方式：把全表配料抽出来跑一遍 <code>ingGroup()</code>，重点看肉/海鲜有无漏进素菜、主食有无漏进素菜、蔬菜有无误进调料。</li>
         </ul>
         <h4>四、成品与整菜采购（三类，务必分清）</h4>
         <ul>
@@ -445,6 +453,8 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
           <li>「当季推荐」按 <code>seasonScore</code> 打契合分排序取前 24，按字误命中（如「冬阴功」的冬）已专门规避，改动时注意别回退。</li>
           <li>「按气温推荐」读公开天气接口推断季节，弹窗勾选后<strong>只追加、不覆盖</strong>已选菜。</li>
           <li>每周食谱顿数按「荤菜道数」统计（素菜随便买、不拉高顿数）；采购清单里成品整菜按份、普通菜拆配料按顿。</li>
+          <li>每周食谱里每道已选菜带「×」删除按钮，点它把菜从 <code>weekly</code> 移除，并同步主清单卡片的选中态；「一键重置」清空全部。</li>
+          <li>候选栏三档态度：喜欢=加入美食清单、不感兴趣、不喜欢；点任一档后该菜从候选消失并写入对应存档，可从「管理候选」查看态度或恢复为候选。</li>
         </ul>
         <h4>六、添加新菜的标准流程</h4>
         <ul>
@@ -933,7 +943,28 @@ const SUGGEST = [
 ["土豆炖鸡块", "家常自做", "土豆+鸡肉炖煮，与土豆焖鸡同系", "鸡肉|土豆|炖煮", "鸡块、土豆、姜蒜、生抽、料酒"],
 ["香煎土豆饼", "西餐欧陆", "土豆压饼香煎，外脆内绵", "土豆|咸鲜|炸物", "土豆、黄油、盐、黑胡椒、葱"],
 ["土豆排骨煲", "粤菜/潮汕", "砂锅焖煮，土豆吸足肉汁", "猪肉|土豆|炖煮", "排骨、土豆、姜蒜、柱侯酱、生抽"],
-["椒盐土豆", "家常自做", "炸土豆撒椒盐，干香", "土豆|炸物|咸鲜", "土豆、椒盐、淀粉、蒜、油"]
+["椒盐土豆", "家常自做", "炸土豆撒椒盐，干香", "土豆|炸物|咸鲜", "土豆、椒盐、淀粉、蒜、油"],
+["木耳炒肉丝", "家常菜", "木耳配肉丝，爽脆下饭", "猪肉|菌菇|炒菜|咸鲜", "猪肉丝、木耳、青椒、姜蒜、生抽"],
+["笋干肉丝", "江浙沪", "笋干泡发配肉丝煸炒", "猪肉|笋|炒菜|咸鲜", "猪肉丝、笋干、青蒜、生抽、油"],
+["芹菜肉丝", "家常菜", "芹菜脆嫩配肉丝", "猪肉|蔬菜|炒菜|咸鲜", "猪肉丝、芹菜、姜蒜、生抽、油"],
+["韭黄肉丝", "家常菜", "韭黄滑炒肉丝", "猪肉|蔬菜|炒菜|咸鲜", "猪肉丝、韭黄、姜丝、生抽、油"],
+["土豆肉丝", "家常菜", "土豆丝配肉丝同炒", "猪肉|土豆|炒菜|咸鲜", "猪肉丝、土豆、青椒、姜蒜、生抽"],
+["榨菜肉丝", "川渝", "榨菜肉丝，咸香下饭", "猪肉|腌菜|炒菜|咸鲜", "猪肉丝、榨菜、青蒜、生抽、油"],
+["酸菜肉丝", "川渝", "酸菜肉丝，酸辣开胃", "猪肉|腌菜|酸辣|炒菜", "猪肉丝、酸菜、泡椒、姜蒜、花椒"],
+["肉丝炒面", "家常菜", "肉丝配面条快炒", "猪肉|面食粉类|炒菜|咸鲜", "猪肉丝、面条、青菜、生抽、老抽"],
+["肉丝拌面", "家常菜", "肉丝酱拌面条", "猪肉|面食粉类|凉拌|咸鲜", "猪肉丝、面条、黄瓜、芝麻酱、生抽"],
+["肉丝汤面", "家常菜", "肉丝清汤面", "猪肉|面食粉类|汤羹|清淡", "猪肉丝、面条、青菜、姜丝、高汤"],
+["肉末茄子", "家常菜", "肉末烧茄子，软糯入味", "猪肉|蔬菜|烧菜|咸鲜", "猪肉末、茄子、姜蒜、豆瓣酱、生抽"],
+["肉末豆腐", "家常菜", "肉末烧嫩豆腐", "猪肉|豆腐豆制品|烧菜|咸鲜", "猪肉末、嫩豆腐、葱姜、生抽、油"],
+["肉末豆角", "家常菜", "肉末煸豆角", "猪肉|蔬菜|炒菜|咸鲜", "猪肉末、豆角、姜蒜、生抽、油"],
+["肉末粉丝", "家常菜", "肉末烧粉丝，吸汁入味", "猪肉|粉丝|烧菜|咸鲜", "猪肉末、粉丝、姜蒜、生抽、老抽"],
+["蚂蚁上树", "川渝", "肉末炒粉丝，麻辣香浓", "猪肉|粉丝|麻辣|炒菜", "猪肉末、粉丝、豆瓣酱、姜蒜、花椒、葱"],
+["肉末蒸蛋", "家常菜", "肉末蒸鸡蛋羹", "猪肉|蛋|蒸菜|清淡", "猪肉末、鸡蛋、温水、生抽、葱"],
+["肉末烧豆腐", "家常菜", "肉末红烧豆腐", "猪肉|豆腐豆制品|烧菜|咸鲜", "猪肉末、豆腐、豆瓣酱、姜蒜、生抽"],
+["肉末炒玉米", "家常菜", "肉末清炒玉米粒", "猪肉|蔬菜|炒菜|咸鲜", "猪肉末、玉米、青椒、姜蒜、生抽"],
+["肉末粥", "粤菜/潮汕", "肉末煲粥，绵滑暖胃", "猪肉|米饭|汤羹|清淡", "猪肉末、大米、姜丝、葱、生抽"],
+["蒜薹肉末", "家常菜", "蒜薹炒肉末，脆嫩咸香", "猪肉|蔬菜|炒菜|咸鲜", "猪肉末、蒜薹、姜蒜、生抽、油"],
+["青椒肉末", "家常菜", "青椒炒肉末，下饭", "猪肉|蔬菜|炒菜|咸鲜", "猪肉末、青椒、姜蒜、生抽、油"]
 
 ];
 
@@ -966,8 +997,13 @@ const DEFAULT_ADDED_SUG=["奶油炖菜", "啫啫煲（黄鳝/鸡）", "白灼菜
 const DEFAULT_REJECTED_SUG=["溜肉段", "玉子烧", "茶碗蒸", "清蒸武昌鱼", "糊汤粉", "丝娃娃", "蒜蓉粉丝蒸龙虾/虾", "金汤酸菜鱼", "酸笋炒牛肉", "炸茄盒", "炸牛肉丸", "酸菜白肉汤", "蒜蓉粉丝蒸鱿鱼", "香煎带子", "啤酒鸡", "卤煮火烧", "香辣蟹", "桂花糖藕", "水煮千张", "四喜丸子", "八宝鸭", "葱烧海参", "盆菜", "花胶鸡汤"];
 let addedSug=new Set(DEFAULT_ADDED_SUG);
 try{const v=localStorage.getItem("foodList_addedSug");if(v!==null)addedSug=new Set(JSON.parse(v))}catch(e){}
-let rejectedSug=new Set(DEFAULT_REJECTED_SUG);
+let rejectedSug=new Set(DEFAULT_REJECTED_SUG);   // 不感兴趣
 try{const v=localStorage.getItem("foodList_rejectedSug");if(v!==null)rejectedSug=new Set(JSON.parse(v))}catch(e){}
+let dislikedSug=new Set();                        // 不喜欢（单独存档）
+try{const v=localStorage.getItem("foodList_dislikedSug");if(v!==null)dislikedSug=new Set(JSON.parse(v))}catch(e){}
+// 迁移旧数据：以前"不感兴趣/不喜欢"合在 rejectedSug，按推荐理由里的"不喜欢"字样拆到 dislikedSug；两者都排除推荐，不会重复出现
+const sugByName=new Map(SUGGEST.map(s=>[s[0],s]));
+[...rejectedSug].forEach(n=>{const s=sugByName.get(n);if(s&&/不喜欢/.test(s[2]||"")){dislikedSug.add(n);rejectedSug.delete(n)}});
 const WEEK_KEY="foodList_weekly";
 let weekly=new Set();
 try{weekly=new Set(JSON.parse(localStorage.getItem(WEEK_KEY)||"[]"))}catch(e){}
@@ -1136,12 +1172,23 @@ async function recommendByWeather(){
 }
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function save(){if(!requireEdit())return;localStorage.setItem("foodList_custom",JSON.stringify(custom));localStorage.setItem("foodList_hidden",JSON.stringify([...hidden]));localStorage.setItem("foodList_addedSug",JSON.stringify([...addedSug]));localStorage.setItem("foodList_rejectedSug",JSON.stringify([...rejectedSug]))}
+function save(){if(!requireEdit())return;localStorage.setItem("foodList_custom",JSON.stringify(custom));localStorage.setItem("foodList_hidden",JSON.stringify([...hidden]));localStorage.setItem("foodList_addedSug",JSON.stringify([...addedSug]));localStorage.setItem("foodList_rejectedSug",JSON.stringify([...rejectedSug]));localStorage.setItem("foodList_dislikedSug",JSON.stringify([...dislikedSug]))}
 
 const MEAT_TAG=new Set(["猪肉","牛肉","羊肉","鸡肉","鸭鹅","内脏","鱼","虾蟹","蟹","贝类","海鲜","水产"]);
-const MEAT_ING=/猪肉|五花|里脊|排骨|牛肉|牛腩|牛柳|牛舌|牛肚|牛骨|牛油|羊肉|羊骨|鸡腿|鸡胸|鸡翅|鸡爪|鸡胗|鸡心|鸡肉|鸡蛋|鸭血|鸭杂|鸭腿|烤鸭|烧鹅|鹅肝|鱼片|鱼头|鱼丸|武昌鱼|鲈鱼|黑鱼|石斑鱼|三文鱼|虾|蟹|蛤|贝|生蚝|花螺|鲍鱼|鱿鱼|海参|花胶|瑶柱|火腿|午餐肉|香肠|腊肠|腊肉|叉烧|肥肠|猪大肠|猪腰|猪肚|毛肚|牛蛙|甲鱼/;
-const STAPLE_ING=/米饭|米线|面条|面皮|面粉|粉丝|拉面|烩面片|饺子皮|春卷皮|面包|吐司|贝果|可颂|年糕|糯米|淀粉|裹粉|面糊/;
+const MEAT_ING=/猪肉|五花|里脊|排骨|牛肉|牛腩|牛柳|牛舌|牛肚|牛骨|牛油|牛排|肥牛|和牛|牛腱|牛杂|羊肉|羊骨|羊排|羊腿|羔羊|鸡腿|鸡胸|鸡翅|鸡爪|鸡胗|鸡心|鸡肉|鸡蛋|土鸡|童子鸡|凤爪|鸡丁|鸡丝|鸡块|鸭血|鸭杂|鸭腿|烤鸭|烧鹅|鹅肝|鸭|鹅|鹌鹑蛋|皮蛋|蛋黄|蛋清|蛋液|煮蛋|煎蛋|鱼片|鱼头|鱼丸|武昌鱼|鲈鱼|黑鱼|石斑鱼|三文鱼|桂鱼|鲤鱼|鳕鱼|鳗鱼|鳝鱼|黄鳝|鱼|虾|蟹|蛤|贝|生蚝|花螺|鲍鱼|鱿鱼|章鱼|花甲|蛏子|螺蛳|薄壳|海鲜|海参|花胶|瑶柱|火腿|午餐肉|香肠|腊肠|腊肉|叉烧|肥肠|猪大肠|猪腰|猪肚|猪小排|猪小肠|猪手|猪脚|猪蹄|猪颈|猪梅|肘子|瘦肉|腊汁|脆哨|咸肉|血肠|肠衣|筒骨|毛肚|牛蛙|甲鱼/;
+const STAPLE_ING=/米饭|米线|面条|面皮|面粉|粉丝|拉面|烩面片|饺子皮|春卷皮|面包|吐司|贝果|可颂|年糕|糯米|淀粉|裹粉|面糊|刀削面|宽面|意面|河粉|米粉|拉条子|皮带面|竹升面|荞麦面|大米|红薯粉|薯粉|粉条|青稞粉|馍|小圆子/;
 const SEASON_ING=/油|盐|糖|酱油|生抽|老抽|醋|料酒|啤酒|姜|蒜|葱|辣椒|花椒|胡椒|豆瓣酱|豆豉|泡椒|芝麻酱|番茄酱|蚝油|蒸鱼豉油|鱼露|孜然|迷迭香|咖喱|蜂蜜|香料|十三香|椒盐|桂花|陈皮|冰糖|白醋|红油|藤椒|木姜子|柱侯酱|复制酱油|甜面酱|沙茶酱|味醂|照烧汁|面包糠|椰浆|牛奶|淡奶油|奶油/;
+// 精确归类例外：含调味字但属素/主食、或含肉字但属素/调料的配料，优先按表归类，避免子串误判
+const ING_EXACT={"洋葱":"素菜","蒜苗":"素菜","蒜薹":"素菜","青蒜":"素菜","韭菜花":"素菜","糖蒜":"素菜",
+  "牛肝菌":"素菜","鸡枞":"素菜","羊肚菌":"素菜","海鲜菇":"素菜","蟹味菇":"素菜",
+  "鸡油饭":"主食","醋饭":"主食","小米辣":"调料","米酒":"调料","甜酒酿":"主食",
+  "五香":"调料","八角":"调料","桂皮":"调料","捞汁":"调料","卤汁":"调料","蘸料":"调料",
+  "酱":"调料","酱汁":"调料","烤肉酱":"调料","猪排酱":"调料","蒲烧酱汁":"调料","玫瑰酱":"调料",
+  "甜辣酱":"调料","韩式辣酱":"调料","酸梅酱":"调料","酸梅粉":"调料","黄豆酱":"调料","味噌":"调料",
+  "寿喜汁":"调料","伍斯特酱":"调料","樱桃酱/樱桃汁":"调料","蜜汁":"调料","腌料":"调料","烟熏料":"调料",
+  "烤料":"调料","酵母":"调料","抹茶粉":"调料","咖啡":"调料","可可粉":"调料","山椒粉":"调料",
+  "芝士粉":"调料","芝士":"调料","盐焗粉":"调料","面包糠":"主食","手指饼干":"主食","蛋挞皮":"主食",
+  "蒸鱼豉油":"调料","鱼露":"调料"};
 function isMeatDish(d){return (d.tags||[]).some(t=>MEAT_TAG.has(t))||MEAT_ING.test(d.ing||"")}
 function parseIng(s){
   const out=[],push=x=>{x=String(x||"").replace(/[（(].*?[）)]/g,"").trim();if(x&&!out.includes(x))out.push(x)};
@@ -1156,6 +1203,7 @@ function parseIng(s){
   return out;
 }
 function ingGroup(s){
+  if(ING_EXACT[s])return ING_EXACT[s];
   if(MEAT_ING.test(s))return "荤菜";
   if(STAPLE_ING.test(s))return "主食";
   if(SEASON_ING.test(s))return "调料";
@@ -1186,8 +1234,18 @@ function renderWeekly(){
     ?`<span>已选 <b>${chosen.length}</b> 道</span><span>正餐 <b>${meals}</b> 顿</span><span>荤菜 <b>${meatCount}</b> 道</span>${wChip}`
     :wChip;
   document.getElementById("wkMenu").innerHTML=chosen.length
-    ?chosen.map(d=>esc(d.name)).join("、")
+    ?chosen.map(d=>`<span class="wk-chip">${esc(d.name)}<button class="wk-del" data-del-name="${esc(d.name)}" title="从食谱移除" data-edit>×</button></span>`).join("")
     :`<div class="wk-empty">还没有选菜</div>`;
+  document.querySelectorAll(".wk-del").forEach(b=>b.onclick=()=>{
+    if(!requireEdit())return;
+    const name=b.dataset.delName;
+    weekly.delete(name);saveWeekly();renderWeekly();
+    document.querySelectorAll("[data-wk-name]").forEach(el=>{
+      if(el.dataset.wkName!==name)return;
+      el.classList.remove("on");el.setAttribute("aria-pressed","false");
+      if(el.classList.contains("wk-add"))el.textContent="+";
+    });
+  });
   const counts=new Map(),readyCounts=new Map();
   chosen.forEach(d=>{
     if(isReadyName(d.name)||WHOLE.has(d.name)){readyCounts.set(d.name,(readyCounts.get(d.name)||0)+1);return}
@@ -1298,25 +1356,31 @@ function render(){
   });
 }
 function renderSuggest(){
-  const pending=SUGGEST.filter(s=>!addedSug.has(s[0])&&!rejectedSug.has(s[0]));
+  const pending=SUGGEST.filter(s=>!addedSug.has(s[0])&&!rejectedSug.has(s[0])&&!dislikedSug.has(s[0]));
   document.getElementById("sugCount").textContent=pending.length;
   document.getElementById("suggest").innerHTML=pending.length?pending.map((s,i)=>
     `<div class="item"><div class="why"><b>${esc(s[0])}</b> <span class="b">${esc(s[1])}</span><br>${esc(s[2])}<br><span style="color:#9a8f80">配料：${esc(s[4].replace(/\|/g,"、"))}</span></div>`+
-    `<div class="sugActs" data-edit><button data-i="${esc(s[0])}" class="addSug">加入清单</button><button data-i="${esc(s[0])}" class="rejSug">不感兴趣</button><button data-i="${esc(s[0])}" class="rejSug">不喜欢</button></div></div>`).join(""):`<div class="panel empty">候选已处理完毕</div>`;
+    `<div class="sugActs" data-edit><button data-i="${esc(s[0])}" class="addSug">喜欢</button><button data-i="${esc(s[0])}" class="rejSug">不感兴趣</button><button data-i="${esc(s[0])}" class="disSug">不喜欢</button></div></div>`).join(""):`<div class="panel empty">候选已处理完毕</div>`;
   document.querySelectorAll(".addSug").forEach(b=>b.onclick=()=>{
     if(!requireEdit())return;
     const name=b.dataset.i;
     const s=SUGGEST.find(x=>x[0]===name);
     if(!s||addedSug.has(name))return;
-    addedSug.add(name);
-    custom.push({name:s[0],region:s[1],status:3,tags:s[3].split("|"),ing:s[4],note:"按口味推荐",fromSug:true,sugName:s[0]});
+    addedSug.add(name);rejectedSug.delete(name);dislikedSug.delete(name);
+    custom.push({name:s[0],region:s[1],status:2,tags:s[3].split("|"),ing:s[4],note:"按口味推荐",fromSug:true,sugName:s[0]});
     save();render();renderSuggest();
   });
   document.querySelectorAll(".rejSug").forEach(b=>b.onclick=()=>{
     if(!requireEdit())return;
     const name=b.dataset.i;
     if(!name||rejectedSug.has(name))return;
-    rejectedSug.add(name);save();renderSuggest();
+    rejectedSug.add(name);addedSug.delete(name);dislikedSug.delete(name);save();renderSuggest();
+  });
+  document.querySelectorAll(".disSug").forEach(b=>b.onclick=()=>{
+    if(!requireEdit())return;
+    const name=b.dataset.i;
+    if(!name||dislikedSug.has(name))return;
+    dislikedSug.add(name);addedSug.delete(name);rejectedSug.delete(name);save();renderSuggest();
   });
 }
 function openCfgDialog(){
@@ -1326,18 +1390,17 @@ function openCfgDialog(){
   if(typeof d.showModal==="function")d.showModal();else d.setAttribute("open","");
 }
 function renderCfgList(){
-  const processed=SUGGEST.filter(s=>addedSug.has(s[0])||rejectedSug.has(s[0]));
+  const processed=SUGGEST.filter(s=>addedSug.has(s[0])||rejectedSug.has(s[0])||dislikedSug.has(s[0]));
   document.getElementById("cfgList").innerHTML=processed.length
     ?processed.map(s=>{
-      const added=addedSug.has(s[0]),rej=rejectedSug.has(s[0]);
-      const st=added?"已加入":rej?(s[2]&&s[2].indexOf("不喜欢")>=0?"不喜欢":"不感兴趣"):"已处理";
+      const st=addedSug.has(s[0])?"喜欢":dislikedSug.has(s[0])?"不喜欢":"不感兴趣";
       return `<div class="cfg-row"><span class="nm">${esc(s[0])}</span><span class="st">${st}</span><button data-n="${esc(s[0])}">恢复为候选</button></div>`;
     }).join("")
     :`<div class="cfg-row st">暂无已处理的候选</div>`;
   document.querySelectorAll("#cfgList button[data-n]").forEach(b=>b.onclick=()=>{
     if(!requireEdit())return;
     const name=b.dataset.n;
-    addedSug.delete(name);rejectedSug.delete(name);
+    addedSug.delete(name);rejectedSug.delete(name);dislikedSug.delete(name);
     const ci=custom.findIndex(d=>d.sugName===name);
     if(ci>=0)custom.splice(ci,1);
     save();render();renderSuggest();renderCfgList();
@@ -1386,7 +1449,7 @@ document.getElementById("addForm").onsubmit=e=>{
   save();f.reset();document.getElementById("addPanel").hidden=true;render();
 };
 document.getElementById("export").onclick=()=>{
-  const blob=new Blob([JSON.stringify({custom,hidden:[...hidden],addedSug:[...addedSug],rejectedSug:[...rejectedSug]},null,2)],{type:"application/json"});
+  const blob=new Blob([JSON.stringify({custom,hidden:[...hidden],addedSug:[...addedSug],rejectedSug:[...rejectedSug],dislikedSug:[...dislikedSug]},null,2)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="美食清单备份.json";a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
@@ -1395,7 +1458,7 @@ document.getElementById("importFile").onchange=e=>{
   if(!requireEdit())return;
   const file=e.target.files[0];if(!file)return;
   const r=new FileReader();r.onload=()=>{
-    try{const d=JSON.parse(r.result);if(Array.isArray(d.custom))custom=d.custom;if(Array.isArray(d.hidden))hidden=new Set(d.hidden);if(Array.isArray(d.addedSug))addedSug=new Set(d.addedSug);if(Array.isArray(d.rejectedSug))rejectedSug=new Set(d.rejectedSug);save();render();renderSuggest();alert("导入成功")}
+    try{const d=JSON.parse(r.result);if(Array.isArray(d.custom))custom=d.custom;if(Array.isArray(d.hidden))hidden=new Set(d.hidden);if(Array.isArray(d.addedSug))addedSug=new Set(d.addedSug);if(Array.isArray(d.rejectedSug))rejectedSug=new Set(d.rejectedSug);if(Array.isArray(d.dislikedSug))dislikedSug=new Set(d.dislikedSug);save();render();renderSuggest();alert("导入成功")}
     catch(err){alert("导入失败：文件格式不对")}
   };r.readAsText(file);
 };
