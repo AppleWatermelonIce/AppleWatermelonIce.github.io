@@ -464,6 +464,11 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
   </div>
   <div class="paper-bot" aria-hidden="true"></div>
 </div>
+<dialog class="cfg-dialog" id="cfgDialog">
+  <h3>管理口味候选</h3>
+  <div class="cfg-list" id="cfgList"></div>
+  <div class="cfg-actions"><button id="cfgClose">关闭</button></div>
+</dialog>
 <script>
 const FOOD = ["笋","鸡肉","牛肉","猪肉","羊肉","水产","海鲜","鱼","虾蟹","贝类","蟹","蛋","豆腐豆制品","蔬菜","菌菇","面食粉类","米饭","内脏","鸭鹅","土豆","水果"];
 const TASTE = ["酸辣","酸汤","泡菜发酵","麻辣","咸鲜","甜口","咖喱","芝士","烟熏","清淡","番茄","蒜香","饮品"];
@@ -1585,10 +1590,5 @@ render();renderSuggest();renderWeekly();initEditGate();
   })();
 })();
 </script>
-<dialog class="cfg-dialog" id="cfgDialog">
-  <h3>管理口味候选</h3>
-  <div class="cfg-list" id="cfgList"></div>
-  <div class="cfg-actions"><button id="cfgClose">关闭</button></div>
-</dialog>
 </body>
 </html>
