@@ -381,8 +381,7 @@ const SEED = [
 ["烧肉", "粤菜/潮汕", 2, "猪肉|咸鲜|烧烤", "猪肉、五香、盐、蒜", ""],
 ["红米肠", "粤菜/潮汕", 2, "虾蟹|主食小吃|蒸菜", "红米皮、虾仁、油条、酱油", ""],
 ["水晶虾饺", "粤菜/潮汕", 2, "虾蟹|蒸菜|主食小吃", "虾仁、澄面、笋、猪油", ""],
-["竹升面", "粤菜/潮汕", 2, "面食粉类|汤羹", "竹升面、大地鱼汤、葱", ""],
-["云吞面", "粤菜/潮汕", 2, "面食粉类|海鲜|汤羹", "竹升面、云吞（虾+猪肉）、大地鱼汤", ""],
+["鲜虾云吞竹升面", "粤菜/潮汕", 2, "面食粉类|虾蟹|猪肉|汤羹", "竹升面、鲜虾云吞（虾+猪肉）、大地鱼汤、葱", "竹升面+云吞面合并"],
 ["白切鸡（粤式）", "粤菜/潮汕", 2, "鸡肉|清淡|凉拌", "鸡、姜葱蓉、冰水、油", ""],
 ["海南鸡饭", "海南", 2, "鸡肉|米饭|清淡", "鸡、鸡油饭、姜蓉、辣椒酱、黄瓜", ""],
 ["海南糟粕醋火锅", "海南", 2, "海鲜|酸汤|酸辣|火锅", "糟粕醋、海鲜、牛肉、蔬菜、蘸料", "由牛油火锅联想到"],
@@ -816,6 +815,15 @@ function render(){
   document.getElementById("count").textContent=`已显示 ${shown.length} 道`;
   const groups={};shown.forEach(d=>{(groups[d.region]=groups[d.region]||[]).push(d)});
   const keys=Object.keys(groups).sort((a,b)=>a==="家常菜"?-1:b==="家常菜"?1:groups[b].length-groups[a].length||a.localeCompare(b,"zh"));
+  // 每类内按主要肉菜排序，相近菜聚拢：猪→牛→羊→鸡→鸭鹅→内脏→水产→蛋→豆制品→蔬菜→主食甜品
+  const MEAT={"猪肉":0,"牛肉":1,"羊肉":2,"鸡肉":3,"鸭鹅":4,"内脏":5,"鱼":6,"虾蟹":6,"蟹":6,"贝类":6,"海鲜":6,"水产":6,"蛋":7,"豆腐豆制品":8,"蔬菜":9,"菌菇":9,"土豆":9,"番茄":9,"笋":9};
+  const meatKey=d=>{for(const t of d.tags)if(t in MEAT)return MEAT[t];return 10};
+  for(const k in groups)groups[k].sort((a,b)=>{
+    const ma=meatKey(a),mb=meatKey(b);
+    if(ma!==mb)return ma-mb;
+    const ta=a.tags.slice(1).join("|"),tb=b.tags.slice(1).join("|");
+    return ta===tb?a.name.localeCompare(b.name,"zh"):ta.localeCompare(tb,"zh");
+  });
   document.getElementById("list").innerHTML=keys.length?keys.map(r=>
     `<div class="region">${esc(r)}<small>${groups[r].length} 道</small></div><div class="grid">`+
     groups[r].map(d=>{
