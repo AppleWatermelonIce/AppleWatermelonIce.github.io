@@ -272,6 +272,15 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
 .wk-summary b{color:var(--rose)}
 .wk-menu{font-size:var(--sm);line-height:1.9;margin:var(--s2) 0 var(--s3);padding-bottom:var(--s2);border-bottom:0.5px solid var(--line)}
 .wk-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 6px 2px 11px;margin:0 6px 6px 0;border-radius:16px;background:rgba(255,255,255,.75);border:0.5px solid var(--line)}
+.wk-chip .wk-name{cursor:pointer;border:0;background:none;padding:0;color:inherit;font:inherit}
+.wk-chip .wk-name:hover{color:var(--rose);text-decoration:underline}
+.dish-dialog .dish-dlg-body{padding:4px 2px}
+.dish-dlg-card{padding:var(--s2);border-radius:14px;background:rgba(255,255,255,.7);border:0.5px solid var(--line)}
+.dish-dlg-card h3{margin:0 0 8px;font-size:var(--md)}
+.dish-dlg-card .metrics{margin:0 0 10px}
+.dish-dlg-card .badges{margin:0 0 12px}
+.dish-dlg-card .ing{line-height:1.7;font-size:var(--sm)}
+.dish-dlg-card .note{margin-top:10px;padding-top:10px;border-top:0.5px dashed var(--line);line-height:1.7;font-size:var(--sm);color:#9a8f80}
 .wk-chip .wk-del{width:17px;height:17px;line-height:15px;padding:0;border-radius:50%;border:0;background:var(--tint);color:var(--rose);font-size:13px;cursor:pointer}
 .wk-chip .wk-del:hover{background:var(--rose);color:#fff}
 .wk-last{font-size:var(--xs);line-height:1.9;margin:0 0 var(--s3);padding:var(--s2) var(--s2);border-radius:12px;
@@ -286,7 +295,11 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
 .wk-cat h4{margin:0 0 var(--s1);font-size:var(--sm);color:var(--rose)}
 .wk-items{display:flex;gap:6px;flex-wrap:wrap}
 .wk-item{font-size:var(--xs);padding:4px 10px;border-radius:14px;background:rgba(255,255,255,.72);border:0.5px solid var(--line)}
-.wk-item i{font-style:normal;color:var(--rose);margin-left:5px}
+.wk-item i.tons{font-style:normal;color:var(--rose);margin-left:5px}
+.wk-item i.buy{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;margin:0 6px 0 0;font-style:normal;font-size:11px;line-height:1;border:1.5px solid var(--line);border-radius:5px;cursor:pointer;vertical-align:-2px;color:#fff;transition:background .15s,border-color .15s}
+.wk-item i.buy:hover{border-color:var(--rose)}
+.wk-item.bought i.buy{background:var(--rose);border-color:var(--rose)}
+.wk-item.bought b{opacity:.45;text-decoration:line-through}
 .wk-empty{font-size:var(--xs);opacity:.7;padding:var(--s2) 0}
 .wk-dialog{width:min(420px,92vw);border:1px solid rgba(255,255,255,.8);border-radius:18px;padding:var(--s3);color:var(--ink);
   background:rgba(255,255,255,.94);box-shadow:0 20px 60px rgba(92,75,83,.24)}
@@ -430,6 +443,10 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
       <div class="wk-dlg-list" id="wkDlgList"></div>
       <div class="wk-dlg-acts"><button id="wkDlgCancel">取消</button><button class="primary" id="wkDlgAdd">加入食谱</button></div>
     </dialog>
+    <dialog class="wk-dialog dish-dialog" id="dishDialog">
+      <div class="wk-dlg-head"><b id="dishDlgTitle"></b><button id="dishDlgClose" aria-label="关闭">×</button></div>
+      <div class="dish-dlg-body" id="dishDlgBody"></div>
+    </dialog>
     <details class="docs">
       <summary>菜品维护规则 · 点击展开（供后续 AI 查阅执行）</summary>
       <div class="docs-body">
@@ -452,6 +469,8 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
         <ul>
           <li>配料用顿号 <code>、</code> 分隔，只写决定这道菜的关键料；盐、油、糖等通用调料不写。</li>
           <li>全清单不使用「香菜」，任何新菜都不要写香菜。</li>
+          <li>肉蛋配料要写到采购形态，避免买错：猪肉标部位+切法（如「猪里脊（切丝）」「猪里脊（切块）」）；牛肉标部位（牛腩统一写「牛腩/牛肋条」、牛里脊标切法）；鸡肉标部位（鸡翅中、鸡腿肉、鸡胸肉）；生鸡蛋用于生食的写「可生食鸡蛋」。</li>
+          <li>周食谱采购项带采购勾选框（已购打勾，状态存 <code>foodList_bought</code>，随保存上周/一键重置清空）；点击已选菜名弹窗展示对应卡片完整信息。</li>
           <li>括号内说明在采购统计时会自动去掉（如「吊龙（牛肉）」只按「吊龙」计）。</li>
           <li>周食谱采购分类由 <code>ingGroup()</code> 判定，顺序：精确表 <code>ING_EXACT</code> → 肉类 <code>MEAT_ING</code> → 主食 <code>STAPLE_ING</code> → 调料 <code>SEASON_ING</code> → 其余素菜。</li>
           <li>新增配料若含调味字却属素菜/主食（如洋葱、蒜苗、蒜薹、青蒜、鸡油饭、醋饭），或含肉字却属素菜/调料（如牛肝菌、鸡枞、蟹味菇、蒸鱼豉油、鱼露），必须在 <code>ING_EXACT</code> 里精确登记，避免子串误判。</li>
@@ -513,13 +532,13 @@ const KINDS = ["家常菜","预制菜","餐厅"];
 const SEED = [
 ["原味炸鸡", "西式快餐", 2, "鸡肉|咸鲜|炸物", "圣农原味炸鸡块、裹粉、油（空气炸锅/油炸）", "圣农预制炸鸡，空气炸锅即可"],
 ["陈皮红豆沙", "粤菜/潮汕", 2, "甜口|甜品烘焙|清淡", "红豆、陈皮、冰糖、水", ""],
-["锅包肉", "东北", 2, "猪肉|甜口|炸物", "猪里脊、淀粉、白糖、白醋、姜丝、葱丝、胡萝卜丝", "东北唯一明确喜欢的"],
-["东北烤肉", "东北", 2, "牛肉|猪肉|烧烤|咸鲜", "牛/猪肉片、洋葱、蒜、孜然、蘸料", "在外面吃，家里做不了"],
+["锅包肉", "东北", 2, "猪肉|甜口|炸物", "猪里脊（切薄片）、淀粉、白糖、白醋、姜丝、葱丝、胡萝卜丝", "东北唯一明确喜欢的"],
+["东北烤肉", "东北", 2, "牛肉|猪肉|烧烤|咸鲜", "牛肉片/猪肉片（烤肉片）、洋葱、蒜、孜然、蘸料", "在外面吃，家里做不了"],
 ["五花肉石锅拌饭", "朝鲜族/韩餐", 2, "猪肉|蛋|米饭|蔬菜|凉拌", "米饭、五花肉、煎蛋、豆芽、菠菜、韩式辣酱", ""],
 ["韩式烤五花肉", "朝鲜族/韩餐", 2, "猪肉|烧烤", "五花肉、生菜、蒜片、青阳椒、包饭酱", ""],
 ["韩式部队火锅", "朝鲜族/韩餐", 2, "猪肉|芝士|泡菜发酵|火锅", "午餐肉、香肠、泡菜、豆腐、拉面、芝士、洋葱、茼蒿", ""],
 ["韩式炒年糕", "朝鲜族/韩餐", 1, "面食粉类|甜口|麻辣|炒菜", "年糕、韩式辣酱、鱼糕、洋葱、葱", "现在吃完不消化"],
-["清炖牛肉汤", "朝鲜族/韩餐", 2, "牛肉|汤羹|清淡", "牛腱/牛腩、白萝卜、葱姜、蒜、胡椒", ""],
+["清炖牛肉汤", "朝鲜族/韩餐", 2, "牛肉|汤羹|清淡", "牛腱/牛腩/牛肋条、白萝卜、葱姜、蒜、胡椒", ""],
 ["辣牛肉豆腐汤", "朝鲜族/韩餐", 2, "牛肉|豆腐豆制品|麻辣|汤羹", "牛肉、嫩豆腐、韩式辣酱、蕨菜、葱蒜", ""],
 ["韩式嫩豆腐汤", "朝鲜族/韩餐", 2, "豆腐豆制品|海鲜|麻辣|汤羹|蛋", "嫩豆腐、虾或蛤蜊、韩式辣酱、蔬菜、鸡蛋", ""],
 ["朝鲜冷面", "朝鲜族/韩餐", 2, "面食粉类|酸辣|凉拌", "荞麦面、冷面汤、辣白菜、黄瓜、煮蛋、梨片", ""],
@@ -534,19 +553,19 @@ const SEED = [
 ["韩式甜辣炸鸡", "朝鲜族/韩餐", 2, "鸡肉|炸物|甜口|麻辣", "鸡块、甜辣酱、裹粉、油", ""],
 ["肯德基原味炸鸡", "西式快餐", 2, "鸡肉|咸鲜|炸物", "鸡块、原味裹粉、油", ""],
 ["关东煮（おでん）", "日料", 2, "鱼|蛋|豆腐豆制品|蔬菜|汤羹|清淡", "白萝卜、鸡蛋、魔芋、鱼丸、昆布高汤、竹轮", ""],
-["寿喜烧", "日料", 2, "牛肉|豆腐豆制品|蔬菜|甜口|火锅", "和牛片、豆腐、魔芋丝、香菇、大葱、寿喜汁、生鸡蛋、茼蒿", ""],
+["寿喜烧", "日料", 2, "牛肉|豆腐豆制品|蔬菜|甜口|火锅", "和牛片、豆腐、魔芋丝、香菇、大葱、寿喜汁、可生食鸡蛋、茼蒿", ""],
 ["日式炸牛排", "日料", 2, "牛肉|炸物", "牛排、面包糠、鸡蛋、面粉、油、猪排酱", ""],
-["日式炸猪排", "日料", 2, "猪肉|炸物", "猪里脊、面包糠、鸡蛋、卷心菜、猪排酱", ""],
+["日式炸猪排", "日料", 2, "猪肉|炸物", "猪里脊（厚切片）、面包糠、鸡蛋、卷心菜、猪排酱", ""],
 ["日式汉堡排", "日料", 2, "牛肉|猪肉|咸鲜|炒菜", "牛肉馅、猪肉馅、洋葱、鸡蛋、牛奶、面包糠、番茄酱、伍斯特酱", ""],
 ["和牛烤肉（日式烧肉）", "日料", 2, "牛肉|烧烤", "和牛、蒜片、生菜、洋葱、烤肉酱", "高级烤肉，不错"],
 ["蒲烧鳗鱼饭", "日料", 2, "鱼|米饭|甜口|蒸菜", "鳗鱼、蒲烧酱汁、米饭、山椒粉、芝麻", ""],
-["日式咖喱饭（咖喱盖饭）", "日料", 2, "咖喱|米饭|牛肉|炖煮", "咖喱块、牛肉/鸡肉、土豆、胡萝卜、洋葱、米饭", "日常，评价不错"],
+["日式咖喱饭（咖喱盖饭）", "日料", 2, "咖喱|米饭|牛肉|炖煮", "咖喱块、牛肉（牛腩/牛肋条）/鸡肉（鸡腿肉）、土豆、胡萝卜、洋葱、米饭", "日常，评价不错"],
 ["蛋包饭", "日料", 2, "蛋|米饭|番茄|炒菜", "鸡蛋、米饭、番茄酱、鸡肉/虾仁", ""],
 ["麻辣鲜蛤（日式小菜）", "日料", 2, "贝类|麻辣|凉拌", "蛤蜊、蒜、酱油、辣椒、葱", "喜欢"],
 ["寿司", "日料", 1, "鱼|海鲜|米饭|生鲜冷食", "醋饭、生鱼片、海苔、山葵", ""],
 ["手握", "日料", 1, "鱼|海鲜|米饭|生鲜冷食", "醋饭、生鱼片、山葵", ""],
 ["味噌汤", "日料", 1, "豆腐豆制品|汤羹|咸鲜", "味噌、豆腐、裙带菜、葱花", "一般"],
-["牛丼（食其家牛肉饭）", "日料", 1, "牛肉|米饭|甜口|炖煮", "牛肉片、洋葱、米饭、甜酱油", "日式快餐整体一般"],
+["牛丼（食其家牛肉饭）", "日料", 1, "牛肉|米饭|甜口|炖煮", "肥牛片、洋葱、米饭、甜酱油", "日式快餐整体一般"],
 ["金箔鹅肝（冻鹅肝，法式）", "西餐欧陆", 2, "内脏|生鲜冷食|甜口", "鹅肝、金箔、酱油膏、葱花", "一绪吃的，像冰淇淋，化化的，好吃"],
 ["松饼（Pancake）", "西餐欧陆", 2, "蛋|甜品烘焙", "面粉、鸡蛋、牛奶、黄油、蜂蜜/糖浆", "喜欢"],
 ["恰巴塔（Ciabatta）", "西餐欧陆", 3, "面食粉类|主食小吃", "", "想下次试：包一切炒菜；本人没吃过"],
@@ -578,7 +597,7 @@ const SEED = [
 ["口水鸡", "川渝", 2, "鸡肉|麻辣|凉拌", "鸡腿、红油、花椒、芝麻、花生、葱姜、蒜泥、生抽", ""],
 ["椒麻鸡", "川渝", 2, "鸡肉|麻辣|凉拌", "三黄鸡/鸡腿、花椒、藤椒、干辣椒、葱姜蒜、生抽、香油、花椒油", "椒麻鲜香，麻味突出"],
 ["酸菜肥肠", "川渝", 2, "内脏|泡菜发酵|酸辣|炒菜", "猪大肠、酸菜、泡椒、姜蒜、料酒", ""],
-["鱼香肉丝", "川渝", 2, "猪肉|泡菜发酵|甜口|炒菜", "猪里脊、木耳、胡萝卜、笋、泡椒、糖醋", ""],
+["鱼香肉丝", "川渝", 2, "猪肉|泡菜发酵|甜口|炒菜", "猪里脊（切丝）、木耳、胡萝卜、笋、泡椒、糖醋", ""],
 ["毛血旺", "川渝", 2, "内脏|麻辣|火锅", "鸭血、毛肚、午餐肉、黄豆芽、红油、花椒、茼蒿", ""],
 ["重庆牛油火锅", "川渝", 2, "内脏|牛肉|麻辣|火锅", "牛油、辣椒、花椒、毛肚、鸭血、食材自选、茼蒿", ""],
 ["番茄火锅", "川渝", 2, "番茄|酸汤|火锅", "番茄、番茄酱、高汤、菇类、茼蒿", ""],
@@ -593,7 +612,7 @@ const SEED = [
 ["芝麻香酥鸡", "川渝", 2, "鸡肉|咸鲜|炸物", "鸡肉、芝麻、蛋液、淀粉、椒盐", "荣盛小馆的香酥鸡，好吃"],
 ["麻婆豆腐", "川渝", 2, "豆腐豆制品|猪肉|麻辣|炖煮", "豆腐、牛肉/猪肉末、豆瓣酱、豆豉、花椒、青蒜", ""],
 ["酸菜鱼", "川渝", 2, "鱼|泡菜发酵|酸汤|酸辣|炖煮", "鱼片、酸菜、泡椒、蛋清、淀粉、白胡椒", "酸辣清单"],
-["泡菜粉", "川渝", 2, "面食粉类|泡菜发酵|酸辣|主食小吃", "红薯粉、泡菜、肉末、辣椒", ""],
+["泡菜粉", "川渝", 2, "面食粉类|泡菜发酵|酸辣|主食小吃", "红薯粉、泡菜、猪肉末、辣椒", ""],
 ["泡萝卜", "川渝", 2, "蔬菜|泡菜发酵|酸辣|凉拌", "白萝卜、泡椒、盐、糖", ""],
 ["排骨萝卜汤", "川渝", 2, "猪肉|泡菜发酵|酸汤|汤羹", "排骨、泡萝卜、姜、花椒", ""],
 ["泡椒凤爪", "川渝", 2, "鸡肉|泡菜发酵|酸辣|凉拌", "鸡爪、泡椒、蒜、花椒、醋", ""],
@@ -633,7 +652,7 @@ const SEED = [
 ["乾隆白菜", "京津冀/鲁菜", 2, "蔬菜|甜口|凉拌", "白菜、芝麻酱、糖、醋、香油", ""],
 ["北京烤鸭", "京津冀/鲁菜", 2, "鸭鹅|烧烤", "", ""],
 ["干炸茄子", "京津冀/鲁菜", 2, "蔬菜|咸鲜|炸物", "茄子、面糊、椒盐/糖醋汁", "炸得很干的那类，学做过"],
-["京酱肉丝", "京津冀/鲁菜", 2, "猪肉|甜口|炒菜", "猪里脊、甜面酱、豆腐皮、葱丝", ""],
+["京酱肉丝", "京津冀/鲁菜", 2, "猪肉|甜口|炒菜", "猪里脊（切丝）、甜面酱、豆腐皮、葱丝", ""],
 ["老北京涮羊肉", "京津冀/鲁菜", 2, "羊肉|火锅|咸鲜", "羊肉片、芝麻酱、韭菜花、腐乳、白菜、粉丝、茼蒿", "重点喜欢芝麻酱+韭菜花的酱"],
 ["新疆大盘鸡", "新疆", 2, "鸡肉|土豆|麻辣|炖煮", "鸡块、土豆、皮带面、干辣椒、洋葱、姜蒜", ""],
 ["新疆炒拉条子", "新疆", 2, "面食粉类|羊肉|炒菜", "拉条子、羊肉、青红椒、洋葱、孜然", ""],
@@ -645,7 +664,7 @@ const SEED = [
 ["新疆烤羊腿", "新疆", 2, "羊肉|烧烤", "羊腿、孜然、辣椒面、蒜、盐", ""],
 ["贵州酸汤牛肉火锅", "贵州", 2, "牛肉|酸汤|酸辣|火锅", "牛肉、红酸汤、木姜子、豆腐、蔬菜、茼蒿", ""],
 ["贵州酸汤鱼", "贵州", 2, "鱼|酸汤|酸辣|火锅", "鱼、红酸汤、木姜子、豆腐、蔬菜、茼蒿", ""],
-["贵州酸汤粉", "贵州", 2, "面食粉类|酸汤|酸辣|汤羹", "米粉、酸汤、肉末、蔬菜", ""],
+["贵州酸汤粉", "贵州", 2, "面食粉类|酸汤|酸辣|汤羹", "米粉、酸汤、猪肉末、蔬菜", ""],
 ["贵州辣子鸡", "贵州", 2, "鸡肉|麻辣|炒菜", "鸡肉、干辣椒、花椒、姜蒜", ""],
 ["肠旺面", "贵州", 2, "内脏|面食粉类|麻辣|汤羹", "面条、肥肠、鸭血、红油、脆哨", ""],
 ["遵义羊肉粉", "贵州", 2, "羊肉|面食粉类|麻辣|汤羹", "米粉、羊肉、羊汤、辣椒", ""],
@@ -655,13 +674,13 @@ const SEED = [
 ["贵州洋芋粑", "贵州", 2, "土豆|面食粉类|麻辣|主食小吃", "土豆、辣椒面、折耳根、各类米粉", ""],
 ["云南野生菌火锅", "云南", 2, "菌菇|清淡|火锅", "鸡枞、牛肝菌、松茸、土鸡、高汤、茼蒿", ""],
 ["云南炒菌子（鸡枞、牛肝菌）", "云南", 2, "菌菇|咸鲜|炒菜", "菌子、蒜、青椒、油、盐", ""],
-["云南小锅米线", "云南", 2, "面食粉类|酸汤|泡菜发酵|酸辣|汤羹", "米线、肉末、酸菜、韭菜、辣椒、高汤", "喜欢，需限定「小锅」这种"],
+["云南小锅米线", "云南", 2, "面食粉类|酸汤|泡菜发酵|酸辣|汤羹", "米线、猪肉末、酸菜、韭菜、辣椒、高汤", "喜欢，需限定「小锅」这种"],
 ["云南乳扇", "云南", 1, "甜口|甜品烘焙", "牛奶、糖、玫瑰酱", "云南人表演吃法，未明确喜欢"],
 ["玫瑰饼", "云南", 2, "甜口|甜品烘焙", "面粉、玫瑰酱、糖、油", ""],
 ["柳州螺蛳鸭脚煲", "广西", 2, "鸭鹅|泡菜发酵|酸辣|炖煮", "鸭脚、螺蛳、酸笋、豆腐、紫苏、辣椒", ""],
 ["柳州螺蛳粉", "广西", 2, "面食粉类|泡菜发酵|酸辣|汤羹", "", ""],
 ["广西酸嘢", "广西", 2, "水果|酸辣|主食小吃", "芒果/木瓜、辣椒盐、酸梅粉", ""],
-["潮汕牛肉火锅", "粤菜/潮汕", 2, "牛肉|清淡|火锅", "牛肉片、牛骨清汤、沙茶酱、芹菜、萝卜、茼蒿", ""],
+["潮汕牛肉火锅", "粤菜/潮汕", 2, "牛肉|清淡|火锅", "牛肉片（吊龙/匙柄等涮片）、牛骨清汤、沙茶酱、芹菜、萝卜、茼蒿", ""],
 ["潮汕肠粉", "粤菜/潮汕", 2, "虾蟹|猪肉|蒸菜|主食小吃", "", "广式的不行，要潮式"],
 ["三杯鸡（中国台湾）", "中国台湾", 2, "鸡肉|甜口|炖煮", "鸡块、米酒、黑麻油、酱油、九层塔、姜蒜", ""],
 ["脆皮乳鸽", "粤菜/潮汕", 2, "鸭鹅|烧烤|卤味", "", ""],
@@ -685,8 +704,8 @@ const SEED = [
 ["豉汁金钱肚", "粤菜/潮汕", 2, "牛肉|卤味", "牛肚、卤汁、蒜、酱", ""],
 ["盐焗鸡（客家）", "粤菜/潮汕", 2, "鸡肉|咸鲜|卤味", "鸡、盐焗粉、姜葱、沙姜", ""],
 ["橄榄鲍鱼排骨汤（石斛可选）", "粤菜/潮汕", 2, "贝类|猪肉|汤羹|清淡", "鲍鱼、排骨、橄榄、石斛（待确认）、姜", ""],
-["番茄牛腩", "粤菜/潮汕", 2, "牛肉|番茄|炖煮", "牛腩、番茄、姜、柱侯酱", ""],
-["萝卜牛腩", "粤菜/潮汕", 2, "牛肉|炖煮", "牛腩、白萝卜、姜、柱侯酱", ""],
+["番茄牛腩", "粤菜/潮汕", 2, "牛肉|番茄|炖煮", "牛腩/牛肋条、番茄、姜、柱侯酱", ""],
+["萝卜牛腩", "粤菜/潮汕", 2, "牛肉|炖煮", "牛腩/牛肋条、白萝卜、姜、柱侯酱", ""],
 ["牛杂", "粤菜/潮汕", 2, "牛肉|内脏|炖煮", "牛杂、萝卜、卤汁", ""],
 ["煲仔饭", "粤菜/潮汕", 2, "米饭|猪肉|炖煮", "米饭、腊肠、锅巴酱油", ""],
 ["潮汕卤水拼盘", "粤菜/潮汕", 2, "猪肉|鸭鹅|牛肉|卤味", "", ""],
@@ -704,10 +723,10 @@ const SEED = [
 ["葱姜炒吊龙", "家常菜", 2, "牛肉|清淡|炒菜", "吊龙（牛肉）、葱、姜、油", "新鲜牛肉炒"],
 ["葱姜蒜炒蟹", "家常菜", 2, "蟹|咸鲜|炒菜", "蟹、葱姜蒜、料酒、生抽", ""],
 ["避风塘炒蟹", "家常菜", 2, "蟹|蒜香|炸物|炒菜", "蟹、蒜蓉、面包糠、辣椒、葱", ""],
-["红烧鸡翅", "家常菜", 2, "鸡肉|甜口|炖煮", "鸡翅、姜、酱油、糖、料酒", ""],
-["咸蛋黄鸡翅", "家常菜", 2, "鸡肉|咸鲜|炸物", "鸡翅、咸蛋黄、油、盐", ""],
-["炸鸡翅", "家常菜", 2, "鸡肉|咸鲜|炸物", "鸡翅、腌料、裹粉、油", ""],
-["烤鸡翅", "家常菜", 2, "鸡肉|咸鲜|烧烤", "鸡翅、烤料、孜然、蜂蜜", ""],
+["红烧鸡翅", "家常菜", 2, "鸡肉|甜口|炖煮", "鸡翅中、姜、酱油、糖、料酒", ""],
+["咸蛋黄鸡翅", "家常菜", 2, "鸡肉|咸鲜|炸物", "鸡翅中、咸蛋黄、油、盐", ""],
+["炸鸡翅", "家常菜", 2, "鸡肉|咸鲜|炸物", "鸡翅中、腌料、裹粉、油", ""],
+["烤鸡翅", "家常菜", 2, "鸡肉|咸鲜|烧烤", "鸡翅中、烤料、孜然、蜂蜜", ""],
 ["清蒸鲈鱼", "家常菜", 2, "鱼|清淡|蒸菜", "鲈鱼、葱、姜、蒸鱼豉油、热油", "粤菜做法"],
 ["筒骨汤（海带或萝卜）", "家常菜", 2, "猪肉|蔬菜|汤羹|清淡", "筒骨、海带或白萝卜、姜、盐", ""],
 ["排骨汤（玉米或海带）", "家常菜", 2, "猪肉|蔬菜|汤羹|清淡", "排骨、玉米或海带、姜、盐", ""],
@@ -744,7 +763,7 @@ const SEED = [
 ["韩式泡菜汤", "朝鲜族/韩餐", 3, "猪肉|泡菜发酵|酸辣|汤羹", "辣白菜、五花肉、豆腐、洋葱、葱", "按口味推荐；原名：泡菜汤（韩式）；配料按常见做法"],
 ["辣白菜炒饭", "朝鲜族/韩餐", 3, "猪肉|泡菜发酵|酸辣|炒菜", "米饭、辣白菜、鸡蛋、午餐肉、海苔", "按口味推荐"],
 ["酸汤肥牛", "川渝", 3, "牛肉|酸汤|酸辣|汤羹", "肥牛、金针菇、黄灯笼椒、酸汤、蒜", "按口味推荐"],
-["水煮牛肉", "川渝", 3, "牛肉|麻辣|炖煮", "牛里脊、豆芽、莴笋、豆瓣酱、花椒、干辣椒", "按口味推荐"],
+["水煮牛肉", "川渝", 3, "牛肉|麻辣|炖煮", "牛里脊（切片）、豆芽、莴笋、豆瓣酱、花椒、干辣椒", "按口味推荐"],
 ["藤椒鸡", "川渝", 3, "鸡肉|麻辣|凉拌", "鸡腿、藤椒油、花椒、葱姜、生抽", "按口味推荐"],
 ["酸汤猪脚", "贵州", 3, "猪肉|酸汤|酸辣|火锅", "猪脚、红酸汤、木姜子、豆腐、蔬菜、茼蒿", "按口味推荐"],
 ["豆米火锅", "贵州", 3, "蔬菜|咸鲜|火锅", "四季豆米、五花肉、豆腐、辣椒面、茼蒿", "按口味推荐"],
@@ -760,7 +779,7 @@ const SEED = [
 ["双皮奶", "粤菜/潮汕", 3, "蛋|甜品烘焙", "牛奶、蛋清、糖", ""],
 ["油泼面", "西北", 3, "面食粉类|麻辣|主食小吃", "宽面、辣椒面、热油、蒜、葱、生抽", ""],
 ["冬瓜排骨汤", "家常菜", 3, "猪肉|蔬菜|汤羹|清淡", "排骨、冬瓜、姜、薏米、盐", ""],
-["番茄牛腩汤", "家常菜", 3, "牛肉|番茄|汤羹", "牛腩、番茄、土豆、洋葱、姜", ""],
+["番茄牛腩汤", "家常菜", 3, "牛肉|番茄|汤羹", "牛腩/牛肋条、番茄、土豆、洋葱、姜", ""],
 ["避风塘炒虾", "家常菜", 3, "虾蟹|蒜香|炒菜", "虾、蒜蓉、面包糠、辣椒、葱", ""],
 ["姜葱炒花蟹", "粤菜/潮汕", 3, "蟹|咸鲜|炒菜", "花蟹、姜葱、料酒、生抽、油", ""],
 ["菌菇鸡汤", "家常菜", 3, "鸡肉|菌菇|汤羹|清淡", "鸡、菌菇、姜、枸杞、盐", ""],
@@ -770,9 +789,9 @@ const SEED = [
 ["奶油炖菜", "日料", 3, "鸡肉|蔬菜|甜口|炖煮", "鸡腿、土豆、胡萝卜、洋葱、奶油、牛奶", "按口味推荐"],
 ["酸辣藕带", "湖北", 2, "蔬菜|酸辣|凉拌", "藕带、泡椒、蒜、白醋", ""],
 ["酸汤蹄花", "贵州", 3, "猪肉|酸汤|酸辣|火锅", "猪蹄、红酸汤、木姜子、芸豆、姜、茼蒿", "按口味推荐"],
-["干炸里脊", "东北", 3, "猪肉|炸物|咸鲜", "猪里脊、淀粉、盐、椒盐、油", "按口味推荐"],
+["干炸里脊", "东北", 3, "猪肉|炸物|咸鲜", "猪里脊（切条）、淀粉、盐、椒盐、油", "按口味推荐"],
 ["香酥鸡腿", "家常菜", 3, "鸡肉|炸物|咸鲜", "鸡腿、姜蒜、酱油、淀粉、油", "按口味推荐"],
-["韩式炸鸡翅", "朝鲜族/韩餐", 3, "鸡肉|炸物|芝士", "鸡翅、韩式辣酱、芝士粉、裹粉", "按口味推荐"],
+["韩式炸鸡翅", "朝鲜族/韩餐", 3, "鸡肉|炸物|芝士", "鸡翅中、韩式辣酱、芝士粉、裹粉", "按口味推荐"],
 ["香炸鱿鱼圈", "西餐欧陆", 3, "海鲜|炸物|咸鲜", "鱿鱼圈、面包糠、鸡蛋、柠檬、盐", "按口味推荐"],
 ["蜜汁烤鸡腿", "西餐欧陆", 3, "鸡肉|烧烤|甜口", "鸡腿、蜂蜜、酱油、蒜、黑胡椒", "按口味推荐"],
 ["孜然烤牛肉", "西北", 3, "牛肉|烧烤|咸鲜", "牛肉、孜然、辣椒面、洋葱、油", "按口味推荐"],
@@ -781,31 +800,31 @@ const SEED = [
 ["韩式烤牛舌", "朝鲜族/韩餐", 3, "牛肉|烧烤|咸鲜", "牛舌、盐、柠檬、蒜、生菜", "按口味推荐"],
 ["迷迭香烤鸡", "西餐欧陆", 3, "鸡肉|烧烤|清淡", "鸡腿、迷迭香、橄榄油、蒜、柠檬", "按口味推荐"],
 ["土耳其烤肉", "西餐欧陆", 3, "羊肉|烧烤|咸鲜", "羊肉、酸奶、孜然、洋葱、番茄", "按口味推荐"],
-["萝卜牛腩汤", "粤菜/潮汕", 3, "牛肉|蔬菜|汤羹|清淡", "牛腩、白萝卜、姜、陈皮、盐", "按口味推荐"],
+["萝卜牛腩汤", "粤菜/潮汕", 3, "牛肉|蔬菜|汤羹|清淡", "牛腩/牛肋条、白萝卜、姜、陈皮、盐", "按口味推荐"],
 ["海带豆腐汤", "家常菜", 3, "豆腐豆制品|海鲜|汤羹|清淡", "海带、豆腐、虾皮、姜、葱", "按口味推荐"],
 ["冬瓜丸子汤", "家常菜", 3, "猪肉|蔬菜|汤羹|清淡", "猪肉馅、冬瓜、姜、葱、盐", "按口味推荐"],
 ["番茄蛋汤", "家常菜", 3, "蛋|番茄|汤羹|清淡", "番茄、鸡蛋、葱、香油", "按口味推荐"],
 ["葱油鸡", "粤菜/潮汕", 3, "鸡肉|凉拌|清淡", "鸡、葱、姜、生抽、热油", "按口味推荐"],
 ["农家小炒肉", "湖南", 3, "猪肉|麻辣|炒菜", "五花肉、青红椒、蒜、豆豉、生抽", "按口味推荐"],
 ["藤椒鸡丁", "川渝", 3, "鸡肉|麻辣|炒菜", "鸡丁、藤椒、青椒、姜蒜、生抽", "按口味推荐"],
-["黑椒牛柳", "粤菜/潮汕", 3, "牛肉|咸鲜|炒菜", "牛柳、黑胡椒、洋葱、彩椒、蚝油", "按口味推荐"],
+["黑椒牛柳", "粤菜/潮汕", 3, "牛肉|咸鲜|炒菜", "牛里脊（切条）、黑胡椒、洋葱、彩椒、蚝油", "按口味推荐"],
 ["孜然牛肉", "西北", 3, "牛肉|咸鲜|炒菜", "牛肉、孜然、洋葱、辣椒面、油", "按口味推荐"],
-["土豆炖牛腩", "家常菜", 3, "牛肉|土豆|炖煮", "牛腩、土豆、胡萝卜、姜、酱油", "按口味推荐"],
+["土豆炖牛腩", "家常菜", 3, "牛肉|土豆|炖煮", "牛腩/牛肋条、土豆、胡萝卜、姜、酱油", "按口味推荐"],
 ["牛肉干", "内蒙古", 3, "牛肉|咸鲜|主食小吃", "", "按口味推荐"],
 ["葱爆牛肉", "京津冀/鲁菜", 3, "牛肉|咸鲜|炒菜", "牛肉、大葱、姜蒜、生抽、油", "按口味推荐"],
 ["辣炒花蛤", "家常菜", 3, "贝类|麻辣|炒菜", "花蛤、干辣椒、蒜、葱、料酒", "按口味推荐"],
 ["清蒸石斑鱼", "粤菜/潮汕", 3, "鱼|清淡|蒸菜", "石斑鱼、葱姜、蒸鱼豉油、热油", "按口味推荐"],
 ["鱼香茄子", "川渝", 3, "猪肉|泡菜发酵|甜口|炒菜", "茄子、猪肉末、泡椒、姜蒜、糖醋、葱", "按口味推荐"],
 ["蒜薹炒肉", "家常菜", 3, "猪肉|咸鲜|炒菜", "猪肉、蒜薹、姜蒜、生抽、油", "按口味推荐"],
-["青椒炒肉丝", "家常菜", 2, "猪肉|咸鲜|炒菜", "猪里脊、青椒、姜蒜、生抽、淀粉", ""],
+["青椒炒肉丝", "家常菜", 2, "猪肉|咸鲜|炒菜", "猪里脊（切丝）、青椒、姜蒜、生抽、淀粉", ""],
 ["酸菜炒肉", "东北", 3, "猪肉|泡菜发酵|酸辣|炒菜", "东北酸菜、五花肉、粉条、姜蒜、干辣椒", "按口味推荐"],
 ["梅菜扣肉", "粤菜/潮汕", 3, "猪肉|咸鲜|蒸菜", "五花肉、梅菜、酱油、糖、姜蒜", "按口味推荐"],
 ["红烧排骨", "家常菜", 3, "猪肉|咸鲜|炖煮", "猪小排、酱油、糖、姜、葱、料酒", "按口味推荐"],
-["糖醋里脊", "江浙沪", 3, "猪肉|甜口|炸物", "猪里脊、淀粉、番茄酱、糖、醋", "按口味推荐"],
-["蒜香牛肉粒", "家常菜", 3, "牛肉|蒜香|炒菜", "牛柳、蒜、黑胡椒、生抽、洋葱", "按口味推荐"],
+["糖醋里脊", "江浙沪", 3, "猪肉|甜口|炸物", "猪里脊（切条）、淀粉、番茄酱、糖、醋", "按口味推荐"],
+["蒜香牛肉粒", "家常菜", 3, "牛肉|蒜香|炒菜", "牛里脊（切粒）、蒜、黑胡椒、生抽、洋葱", "按口味推荐"],
 ["酸汤牛肉", "贵州", 3, "牛肉|酸汤|酸辣|炒菜", "牛肉、红酸汤、木姜子、青椒、姜蒜", "按口味推荐"],
-["土豆烧牛肉", "家常菜", 3, "牛肉|土豆|炖煮", "牛腩、土豆、胡萝卜、姜、酱油", "按口味推荐"],
-["香辣鸡丁", "川渝", 3, "鸡肉|麻辣|炒菜", "鸡腿肉、干辣椒、花椒、姜蒜、料酒", "按口味推荐"],
+["土豆烧牛肉", "家常菜", 3, "牛肉|土豆|炖煮", "牛腩/牛肋条、土豆、胡萝卜、姜、酱油", "按口味推荐"],
+["香辣鸡丁", "川渝", 3, "鸡肉|麻辣|炒菜", "鸡腿肉（切丁）、干辣椒、花椒、姜蒜、料酒", "按口味推荐"],
 ["照烧鸡腿", "日料", 3, "鸡肉|甜口|炖煮", "鸡腿、照烧汁、酱油、味醂、姜", "按口味推荐"],
 ["盐酥鸡", "中国台湾", 3, "鸡肉|咸鲜|炸物", "鸡腿、淀粉、九层塔、椒盐、蒜", "按口味推荐"],
 ["火爆腰花", "川渝", 3, "内脏|泡菜发酵|酸辣|炒菜", "猪腰、泡椒、姜蒜、葱、醋、料酒", "按口味推荐"],
@@ -815,7 +834,7 @@ const SEED = [
 ["宜宾燃面", "川渝", 3, "面食粉类|麻辣|主食小吃", "", "按口味推荐"],
 ["酸辣粉", "川渝", 3, "面食粉类|酸辣|汤羹", "红薯粉、醋、辣椒油、花生、黄豆", "按口味推荐"],
 ["臊子面", "陕西", 3, "面食粉类|咸鲜|汤羹", "面条、猪肉末、胡萝卜、木耳、醋、辣椒", "按口味推荐"],
-["炒面", "家常菜", 3, "面食粉类|咸鲜|炒菜", "面条、肉丝、青菜、洋葱、生抽", "按口味推荐"],
+["炒面", "家常菜", 3, "面食粉类|咸鲜|炒菜", "面条、猪里脊（切丝）、青菜、洋葱、生抽", "按口味推荐"],
 ["过桥米线", "云南", 3, "面食粉类|清淡|汤羹", "米线、鸡高汤、火腿、鹌鹑蛋、蔬菜", "按口味推荐"],
 ["牛肉米粉", "广西", 3, "面食粉类|咸鲜|汤羹", "米粉、牛肉、牛骨汤、酸萝卜、葱", "按口味推荐"],
 ["姜葱炒蟹", "粤菜/潮汕", 3, "蟹|咸鲜|炒菜", "花蟹、姜葱、料酒、生抽、油", "按口味推荐"],
@@ -823,13 +842,13 @@ const SEED = [
 ["玉米排骨汤", "家常菜", 3, "猪肉|蔬菜|汤羹|清淡", "排骨、玉米、胡萝卜、姜、盐", "按口味推荐"],
 ["冬瓜虾仁汤", "家常菜", 3, "虾蟹|蔬菜|汤羹|清淡", "冬瓜、虾仁、姜、葱、盐", "按口味推荐"],
 ["菌菇排骨汤", "家常菜", 3, "猪肉|菌菇|汤羹|清淡", "排骨、菌菇、姜、枸杞、盐", "按口味推荐"],
-["孜然烤鸡翅", "西北", 3, "鸡肉|烧烤|咸鲜", "鸡翅、孜然、辣椒面、蒜、油", "按口味推荐"],
-["香辣炸鸡翅", "川渝", 3, "鸡肉|麻辣|炸物", "鸡翅、裹粉、干辣椒、花椒、油", "按口味推荐"],
+["孜然烤鸡翅", "西北", 3, "鸡肉|烧烤|咸鲜", "鸡翅中、孜然、辣椒面、蒜、油", "按口味推荐"],
+["香辣炸鸡翅", "川渝", 3, "鸡肉|麻辣|炸物", "鸡翅中、裹粉、干辣椒、花椒、油", "按口味推荐"],
 ["椒盐排骨", "家常菜", 3, "猪肉|炸物|咸鲜", "排骨、椒盐、淀粉、蒜、油", "按口味推荐"],
 ["绿豆沙", "粤菜/潮汕", 3, "甜口|甜品烘焙", "", "按口味推荐"],
 ["酸辣土豆丝", "川渝", 3, "土豆|酸辣|炒菜", "土豆、干辣椒、醋、蒜、花椒", "按口味推荐"],
 ["家常豆腐", "川渝", 3, "豆腐豆制品|咸鲜|炒菜", "豆腐、猪肉末、豆瓣酱、青蒜、生抽", "按口味推荐"],
-["干煸四季豆", "川渝", 3, "蔬菜|麻辣|炒菜", "四季豆、干辣椒、肉末、姜蒜、花椒", "按口味推荐"],
+["干煸四季豆", "川渝", 3, "蔬菜|麻辣|炒菜", "四季豆、干辣椒、猪肉末、姜蒜、花椒", "按口味推荐"],
 ["佛跳墙", "闽菜", 3, "海鲜|炖煮|咸鲜", "海参、鲍鱼、花胶、瑶柱、鸡汤", "按口味推荐"],
 ["红烧狮子头", "江浙沪", 3, "猪肉|咸鲜|炖煮", "猪肉馅、马蹄、葱姜、酱油、糖", "按口味推荐"],
 ["发菜焖猪手", "粤菜/潮汕", 3, "猪肉|咸鲜|炖煮", "猪手、发菜、姜蒜、柱侯酱、冰糖", "按口味推荐"],
@@ -844,7 +863,7 @@ const SEED = [
 
 // 补充建议：菜名, 地域, 理由, 建议标签(简化), 配料(推定)
 const SUGGEST = [
-["溜肉段", "东北", "同为锅包肉的「猪肉+炸物+咸香」路线，避开甜腻酱汁", "猪肉|咸鲜|炸物", "猪里脊、淀粉、青椒、洋葱、生抽、醋"],
+["溜肉段", "东北", "同为锅包肉的「猪肉+炸物+咸香」路线，避开甜腻酱汁", "猪肉|咸鲜|炸物", "猪里脊（切块）、淀粉、青椒、洋葱、生抽、醋"],
 ["玉子烧", "日料", "寿喜烧/蛋包饭偏甜口，鸡蛋甜品形态可试", "蛋|甜口|甜品烘焙", "鸡蛋、牛奶、糖、盐"],
 ["茶碗蒸", "日料", "清淡蒸菜，与关东煮、味增汤同属温和汤羹系", "蛋|海鲜|清淡|蒸菜", "鸡蛋、高汤、虾、香菇、银杏"],
 ["清蒸武昌鱼", "湖北", "清蒸葱姜做法，与清蒸鲈鱼同系", "鱼|清淡|蒸菜", "武昌鱼、葱姜、蒸鱼豉油、热油"],
@@ -861,7 +880,7 @@ const SUGGEST = [
 ["酸辣汤", "川渝", "酸辣+汤羹双偏好，开胃汤", "豆腐豆制品|蛋|酸辣|汤羹", "豆腐、鸡蛋、木耳、醋、白胡椒"],
 ["酸菜白肉汤", "东北", "酸菜白肉锅的清汤版，酸香不腻", "猪肉|泡菜发酵|汤羹|酸辣", "东北酸菜、五花肉、粉条、姜"],
 ["花胶鸡汤", "粤菜/潮汕", "粤式浓汤，胶质感，与鲍鱼排骨汤同系", "海鲜|鸡肉|汤羹|清淡", "花胶、鸡、姜、红枣、瘦肉"],
-["香辣鸡翅", "川渝", "鸡翅做法扩展，麻辣替代咸甜", "鸡肉|麻辣|炒菜", "鸡翅、干辣椒、花椒、姜蒜、料酒"],
+["香辣鸡翅", "川渝", "鸡翅做法扩展，麻辣替代咸甜", "鸡肉|麻辣|炒菜", "鸡翅中、干辣椒、花椒、姜蒜、料酒"],
 ["蒜蓉粉丝蒸鱿鱼", "粤菜/潮汕", "蒜蓉粉丝蒸扇贝同法，换鱿鱼", "海鲜|蒸菜|蒜香", "鱿鱼、粉丝、蒜蓉、蒸鱼豉油、葱"],
 ["香煎带子", "西餐欧陆", "煎鳕鱼同法，贝类焦香", "贝类|清淡|炒菜", "带子、黄油、柠檬、盐、黑胡椒"],
 ["泰式烤鱼", "东南亚", "冬阴功风味的烤鱼版，酸辣香茅", "鱼|酸辣|烧烤", "鱼、香茅、柠檬叶、青柠、辣椒、盐"],
@@ -889,8 +908,8 @@ const SUGGEST = [
 ["奶油蘑菇汤", "西餐欧陆", "西式浓汤，与奶油炖菜同系", "蔬菜|甜口|汤羹", "蘑菇、奶油、洋葱、面粉、牛奶"],
 ["铁板鱿鱼", "东北", "夜市烧烤海鲜，与烤串同系", "海鲜|烧烤|咸鲜|麻辣", "鱿鱼、孜然、辣椒粉、油、盐"],
 ["烤面筋", "东北", "夜市烧烤素食，与烤串同系", "面食粉类|烧烤|麻辣", "面筋、孜然、辣椒粉、油、盐"],
-["里脊肉串", "东北", "炸串里脊，与炸鸡翅同系", "猪肉|炸物|咸鲜", "里脊肉、竹签、孜然、辣椒粉、裹粉"],
-["水煮肉片", "川渝", "麻辣肉片，与毛血旺同系", "猪肉|麻辣|炖煮", "里脊肉、豆芽、郫县豆瓣、干辣椒、花椒"],
+["里脊肉串", "东北", "炸串里脊，与炸鸡翅同系", "猪肉|炸物|咸鲜", "猪里脊（切块）、竹签、孜然、辣椒粉、裹粉"],
+["水煮肉片", "川渝", "麻辣肉片，与毛血旺同系", "猪肉|麻辣|炖煮", "猪里脊（切片）、豆芽、郫县豆瓣、干辣椒、花椒"],
 ["辣子鸡丁", "川渝", "干辣椒煸鸡丁，与贵州辣子鸡同系", "鸡肉|麻辣|炸物", "鸡丁、干辣椒、花椒、姜蒜"],
 ["麻酱拌面", "京津冀/鲁菜", "芝麻酱拌面，咸鲜面食", "面食粉类|咸鲜|凉拌", "面条、芝麻酱、黄瓜、蒜、生抽"],
 ["锅塌豆腐", "京津冀/鲁菜", "鲁式煎塌豆腐，与家常豆腐同系", "蔬菜|咸鲜|炒菜", "豆腐、鸡蛋、淀粉、高汤、葱"],
@@ -898,11 +917,11 @@ const SUGGEST = [
 ["酸辣鸡杂", "湖南", "酸辣鸡胗，与泡椒炒鸡杂同系", "内脏|酸辣|炒菜", "鸡杂、泡椒、姜蒜、料酒"],
 ["擂辣椒皮蛋", "湖南", "湘式擂椒凉拌，咸鲜辣", "蛋|凉拌|麻辣", "皮蛋、青椒、蒜、生抽、香油"],
 ["柠檬鸡爪", "广西", "酸辣泡爪，与泡椒凤爪同系", "鸡肉|泡菜发酵|酸辣|凉拌", "鸡爪、柠檬、泡椒、蒜"],
-["酸汤肉片", "贵州", "酸汤+肉片快炒，酸辣下饭", "猪肉|酸汤|酸辣|炒菜", "里脊肉、红酸汤、木姜子、青椒、姜蒜"],
+["酸汤肉片", "贵州", "酸汤+肉片快炒，酸辣下饭", "猪肉|酸汤|酸辣|炒菜", "猪里脊（切片）、红酸汤、木姜子、青椒、姜蒜"],
 ["酸豆角肉末", "湖南", "泡菜发酵+猪肉，下饭经典", "猪肉|泡菜发酵|酸辣|炒菜", "酸豆角、猪肉末、干辣椒、蒜、生抽"],
 ["椒盐虾", "粤菜/潮汕", "虾+炸物+椒盐，避风塘之外的干香", "虾蟹|炸物|咸鲜", "虾、椒盐、淀粉、蒜、油"],
 ["香酥鸭", "江浙沪", "鸭鹅+炸物，皮酥肉香", "鸭鹅|炸物|咸鲜", "鸭腿、姜葱、花椒、淀粉、油"],
-["炸春卷", "江浙沪", "面食+炸物，素馅清爽", "面食粉类|炸物|咸鲜", "春卷皮、白菜、香菇、肉丝、油"],
+["炸春卷", "江浙沪", "面食+炸物，素馅清爽", "面食粉类|炸物|咸鲜", "春卷皮、白菜、香菇、猪肉丝、油"],
 ["葱油拌面", "江浙沪", "葱油饼的拌面版，咸香简餐", "面食粉类|咸鲜|主食小吃", "面条、葱、生抽、糖、油"],
 ["鸡丝凉面", "川渝", "口水鸡+凉面，麻辣清爽", "面食粉类|麻辣|凉拌", "面条、鸡丝、红油、花椒、黄瓜、蒜"],
 ["烤鸡胗", "东北", "烧烤+内脏，孜然脆弹", "内脏|烧烤|咸鲜", "鸡胗、孜然、辣椒面、蒜、油"],
@@ -986,24 +1005,24 @@ const SUGGEST = [
 ["肉末粥", "粤菜/潮汕", "肉末煲粥，绵滑暖胃", "猪肉|米饭|汤羹|清淡", "猪肉末、大米、姜丝、葱、生抽"],
 ["蒜薹肉末", "家常菜", "蒜薹炒肉末，脆嫩咸香", "猪肉|蔬菜|炒菜|咸鲜", "猪肉末、蒜薹、姜蒜、生抽、油"],
 ["青椒肉末", "家常菜", "青椒炒肉末，下饭", "猪肉|蔬菜|炒菜|咸鲜", "猪肉末、青椒、姜蒜、生抽、油"],
-["香菇滑鸡", "粤菜/潮汕", "香菇滑鸡，嫩滑家常", "鸡肉|菌菇|蒸菜|咸鲜", "鸡腿肉、干香菇、姜蒜、生抽、淀粉、油"],
+["香菇滑鸡", "粤菜/潮汕", "香菇滑鸡，嫩滑家常", "鸡肉|菌菇|蒸菜|咸鲜", "鸡腿肉（切块）、干香菇、姜蒜、生抽、淀粉、油"],
 ["豉油鸡", "粤菜/潮汕", "酱油浸鸡，咸香甜润", "鸡肉|咸鲜|卤味", "整鸡、生抽、老抽、冰糖、姜葱、八角"],
 ["姜葱焗鸡", "粤菜/潮汕", "姜葱焗香，家常下饭", "鸡肉|咸鲜|炒菜", "鸡块、姜、葱、生抽、蚝油、油"],
 ["手撕鸡", "家常菜", "手撕凉拌，咸香爽口", "鸡肉|凉拌|咸鲜", "鸡腿、葱姜、生抽、香油、芝麻"],
-["可乐鸡翅", "家常菜", "可乐焖鸡翅，甜香", "鸡肉|甜口|炖煮", "鸡翅、可乐、生抽、姜、料酒"],
-["酱爆鸡丁", "京津冀/鲁菜", "酱爆鸡丁，浓香下饭", "鸡肉|咸鲜|炒菜", "鸡胸肉、甜面酱、黄瓜、葱姜、油"],
+["可乐鸡翅", "家常菜", "可乐焖鸡翅，甜香", "鸡肉|甜口|炖煮", "鸡翅中、可乐、生抽、姜、料酒"],
+["酱爆鸡丁", "京津冀/鲁菜", "酱爆鸡丁，浓香下饭", "鸡肉|咸鲜|炒菜", "鸡胸肉（切丁）、甜面酱、黄瓜、葱姜、油"],
 ["小鸡炖蘑菇", "东北", "小鸡炖蘑菇，东北名菜", "鸡肉|菌菇|炖煮|咸鲜", "土鸡、干榛蘑、粉条、姜葱、酱油"],
 ["干锅鸡", "川渝", "干锅鸡，香辣下饭", "鸡肉|麻辣|炒菜", "鸡块、干辣椒、花椒、洋葱、姜蒜、豆瓣酱"],
 ["芋儿鸡", "川渝", "芋头烧鸡，软糯入味", "鸡肉|麻辣|炖煮", "鸡块、芋头、干辣椒、花椒、姜蒜、豆瓣酱"],
 ["叫花鸡", "江浙沪", "荷叶叫花鸡，酥烂", "鸡肉|咸鲜|蒸菜", "整鸡、荷叶、火腿、姜葱、料酒、盐"],
 ["醉鸡", "江浙沪", "酒香醉鸡，清淡鲜美", "鸡肉|凉拌|咸鲜", "鸡腿、黄酒、盐、姜葱、花椒"],
 ["板栗烧鸡", "江浙沪", "板栗烧鸡，甜糯家常", "鸡肉|甜口|炖煮", "鸡块、板栗、生抽、冰糖、姜葱、油"],
-["鸡豆花", "川渝", "鸡茸豆花，清淡汤羹", "鸡肉|汤羹|清淡", "鸡胸肉、蛋清、淀粉、高汤、盐"],
+["鸡豆花", "川渝", "鸡茸豆花，清淡汤羹", "鸡肉|汤羹|清淡", "鸡胸肉（剁蓉）、蛋清、淀粉、高汤、盐"],
 ["砂锅鸡", "家常菜", "砂锅焖鸡，暖身家常", "鸡肉|炖煮|咸鲜", "鸡块、砂锅、姜葱、生抽、料酒、香菇"],
 ["香菇鸡煲", "粤菜/潮汕", "香菇鸡煲，浓香下饭", "鸡肉|菌菇|炖煮|咸鲜", "鸡块、香菇、姜蒜、蚝油、生抽、油"],
 ["麻油鸡", "中国台湾", "麻油鸡，姜香进补", "鸡肉|汤羹|咸鲜", "鸡块、黑麻油、姜、米酒、盐"],
 ["竹笋炒鸡", "家常菜", "竹笋炒鸡，清鲜下饭", "鸡肉|笋|炒菜|咸鲜", "鸡块、竹笋、青椒、姜蒜、生抽、油"],
-["青椒鸡丝", "家常菜", "青椒炒鸡丝，清淡快手", "鸡肉|蔬菜|炒菜|咸鲜", "鸡胸肉、青椒、姜蒜、生抽、淀粉、油"]
+["青椒鸡丝", "家常菜", "青椒炒鸡丝，清淡快手", "鸡肉|蔬菜|炒菜|咸鲜", "鸡胸肉（切丝）、青椒、姜蒜、生抽、淀粉"]
 
 ];
 
@@ -1023,7 +1042,7 @@ custom.forEach(d=>{if(d&&d.fromSug&&d.sugName){const s=SUGGEST.find(x=>x[0]===d.
 let hidden=new Set();
 try{hidden=new Set(JSON.parse(localStorage.getItem("foodList_hidden")||"[]"))}catch(e){}
 const DEFAULT_ADDED_SUG=["奶油炖菜", "啫啫煲（黄鳝/鸡）", "白灼菜心", "双皮奶", "油泼面", "冬瓜排骨汤", "番茄牛腩汤", "避风塘炒虾", "酸辣藕带", "酸汤蹄花", "干炸里脊", "香酥鸡腿", "韩式炸鸡翅", "蒜香炸排骨", "香炸鱿鱼圈", "蜜汁烤鸡腿", "孜然烤牛肉", "蒜香烤茄子", "烤生蚝", "韩式烤牛舌", "迷迭香烤鸡", "土耳其烤肉", "萝卜牛腩汤", "海带豆腐汤", "冬瓜丸子汤", "菌菇鸡汤", "番茄蛋汤", "葱油鸡", "农家小炒肉", "藤椒鸡丁", "黑椒牛柳", "孜然牛肉", "土豆炖牛腩", "牛肉干", "葱爆牛肉", "辣炒花蛤", "清蒸石斑鱼", "姜葱炒花蟹", "干锅牛蛙", "鱼香茄子", "蒜薹炒肉", "青椒炒肉丝", "酸菜炒肉", "梅菜扣肉", "红烧排骨", "糖醋里脊", "蒜香牛肉粒", "酸汤牛肉", "土豆烧牛肉", "香辣鸡丁", "照烧鸡腿", "盐酥鸡", "火爆腰花", "九转大肠", "麻辣鸭血", "担担面", "宜宾燃面", "酸辣粉", "臊子面", "炒面", "过桥米线", "牛肉米粉", "姜葱炒蟹", "辣炒蛏子", "玉米排骨汤", "冬瓜虾仁汤", "菌菇排骨汤", "孜然烤鸡翅", "香辣炸鸡翅", "椒盐排骨", "绿豆沙", "酸辣土豆丝", "家常豆腐", "干煸四季豆", "佛跳墙", "红烧狮子头", "发菜焖猪手", "剁椒鱼头", "糖醋鲤鱼", "酱肘子", "珍珠丸子"];
-const DEFAULT_REJECTED_SUG=["溜肉段", "玉子烧", "茶碗蒸", "清蒸武昌鱼", "糊汤粉", "丝娃娃", "蒜蓉粉丝蒸龙虾/虾", "金汤酸菜鱼", "酸笋炒牛肉", "炸茄盒", "炸牛肉丸", "酸菜白肉汤", "蒜蓉粉丝蒸鱿鱼", "香煎带子", "啤酒鸡", "卤煮火烧", "香辣蟹", "桂花糖藕", "水煮千张", "四喜丸子", "八宝鸭", "葱烧海参", "盆菜", "花胶鸡汤"];
+const DEFAULT_REJECTED_SUG=["溜肉段", "玉子烧", "茶碗蒸", "清蒸武昌鱼", "猪里脊（切块）、淀粉、青椒、洋葱、生抽、醋", "丝娃娃", "蒜蓉粉丝蒸龙虾/虾", "金汤酸菜鱼", "酸笋炒牛肉", "炸茄盒", "炸牛肉丸", "酸菜白肉汤", "蒜蓉粉丝蒸鱿鱼", "香煎带子", "啤酒鸡", "卤煮火烧", "香辣蟹", "桂花糖藕", "水煮千张", "四喜丸子", "八宝鸭", "葱烧海参", "盆菜", "花胶鸡汤"];
 let addedSug=new Set(DEFAULT_ADDED_SUG);
 try{const v=localStorage.getItem("foodList_addedSug");if(v!==null)addedSug=new Set(JSON.parse(v))}catch(e){}
 let rejectedSug=new Set(DEFAULT_REJECTED_SUG);   // 不感兴趣
@@ -1041,6 +1060,11 @@ function saveWeekly(){try{localStorage.setItem(WEEK_KEY,JSON.stringify([...weekl
 let lastWeek=new Set();
 try{lastWeek=new Set(JSON.parse(localStorage.getItem(LASTWEEK_KEY)||"[]"))}catch(e){}
 function saveLastWeek(){try{localStorage.setItem(LASTWEEK_KEY,JSON.stringify([...lastWeek]))}catch(e){};queueSync()}
+const BOUGHT_KEY="foodList_bought";
+let bought=new Set();
+try{bought=new Set(JSON.parse(localStorage.getItem(BOUGHT_KEY)||"[]"))}catch(e){}
+function saveBought(){try{localStorage.setItem(BOUGHT_KEY,JSON.stringify([...bought]))}catch(e){};queueSync()}
+function clearBought(){bought.clear();try{localStorage.setItem(BOUGHT_KEY,"[]")}catch(e){};queueSync()}
 let weather={season:currentSeason(),temp:null,city:"",source:"日期"};
 let weatherCache=null;
 const decorate=d=>({...d,seasons:seasonOf(d),heat:heatOf(d),oil:oilOf(d),cold:coldOf(d),meal:mealOf(d),kind:kindOf(d)});
@@ -1270,7 +1294,7 @@ function renderWeekly(){
     ?`<span>已选 <b>${chosen.length}</b> 道</span><span>正餐 <b>${meals}</b> 顿</span><span>荤菜 <b>${meatCount}</b> 道</span>${wChip}`
     :wChip;
   document.getElementById("wkMenu").innerHTML=chosen.length
-    ?chosen.map(d=>`<span class="wk-chip">${esc(d.name)}<button class="wk-del" data-del-name="${esc(d.name)}" title="从食谱移除" data-edit>×</button></span>`).join("")
+    ?chosen.map(d=>`<span class="wk-chip"><button class="wk-name" data-dish-name="${esc(d.name)}" title="查看卡片详情">${esc(d.name)}</button><button class="wk-del" data-del-name="${esc(d.name)}" title="从食谱移除" data-edit>×</button></span>`).join("")
     :`<div class="wk-empty">还没有选菜</div>`;
   const lastName=[...lastWeek];
   document.getElementById("wkLast").innerHTML=lastName.length
@@ -1297,7 +1321,7 @@ function renderWeekly(){
   counts.forEach((c,name)=>groups[ingGroup(name)].push({name,tons:Math.min(c,meals)}));
   document.getElementById("wkShop").innerHTML=Object.entries(groups).filter(([,v])=>v.length).map(([k,v])=>
     `<div class="wk-cat"><h4>${k}</h4><div class="wk-items">`+
-    v.sort((a,b)=>b.tons-a.tons||a.name.localeCompare(b.name,"zh")).map(x=>`<span class="wk-item"><b>${esc(x.name)}</b><i>${x.tons}顿</i></span>`).join("")+
+    v.sort((a,b)=>b.tons-a.tons||a.name.localeCompare(b.name,"zh")).map(x=>`<span class="wk-item ${bought.has(x.name)?"bought":""}"><i class="buy" data-ing="${esc(x.name)}" title="标记已买">${bought.has(x.name)?"✓":""}</i><b>${esc(x.name)}</b><i class="tons">${x.tons}顿</i></span>`).join("")+
     `</div></div>`).join("")||`<div class="wk-empty">暂无采购项</div>`;
 }
 function setView(v){
@@ -1468,11 +1492,11 @@ document.getElementById("wkSave").onclick=()=>{
   if(!weekly.size){alert("本周还没选菜，无法保存为上周");return}
   if(!confirm("把当前本周菜谱存为「上周」，并清空本周开始选下周？\n原来的上周记录会被覆盖。"))return;
   lastWeek=new Set(weekly);saveLastWeek();
-  weekly.clear();saveWeekly();
+  weekly.clear();saveWeekly();clearBought();
   render();renderWeekly();
 };
 document.getElementById("wkReset").onclick=()=>{
-  weekly.clear();saveWeekly();
+  weekly.clear();saveWeekly();clearBought();
   document.querySelectorAll("[data-wk-name]").forEach(el=>{
     el.classList.remove("on");el.setAttribute("aria-pressed","false");
     if(el.classList.contains("wk-add"))el.textContent="+";
@@ -1480,6 +1504,30 @@ document.getElementById("wkReset").onclick=()=>{
   renderWeekly();
 };
 document.addEventListener("click",e=>{const b=e.target.closest("[data-wk-name]");if(b)toggleWeekly(b.dataset.wkName)});
+document.getElementById("wkShop").onclick=e=>{
+  const b=e.target.closest(".buy");if(!b)return;
+  const n=b.dataset.ing;if(!n)return;
+  bought.has(n)?bought.delete(n):bought.add(n);
+  saveBought();renderWeekly();
+};
+function openDishDialog(name){
+  const d=allForWeek().find(x=>x.name===name);if(!d)return;
+  const st=d.status;
+  const metrics=(d.heat>0?`<span class="b" title="辣度">${"🌶️".repeat(d.heat)}</span>`:"")+`<span class="b" title="油度">💧${"💧".repeat(Math.max(1,d.oil))}</span>`+(d.cold?`<span class="b" title="冷菜">🧊</span>`:"");
+  const ready=isReadyName(d.name);
+  const badges=`<span class="b ${st===2?"love":st===1?"ok":st===3?"try":"no"}">${STATUS[st]}</span>`+`<span class="b">${esc(d.region)}</span>`+`<span class="b">${esc(d.kind)}</span>`+(d.meal!=="正餐"?`<span class="b">${esc(d.meal)}</span>`:"")+[...d.tags.slice(0,4),...d.seasons.slice(0,2)].map(t=>`<span class="b">${esc(t)}</span>`).join("");
+  const ing=ready?`<div class="ing"><em>采购：</em>成品直接买</div>`:`<div class="ing"><em>配料：</em>${esc(d.ing)}</div>`;
+  const note=d.note?`<div class="note">${esc(d.note)}</div>`:"";
+  document.getElementById("dishDlgTitle").textContent=d.name;
+  document.getElementById("dishDlgBody").innerHTML=`<div class="dish-dlg-card"><h3>${esc(d.name)}</h3><div class="metrics">${metrics}</div><div class="badges">${badges}</div>${ing}${note}</div>`;
+  const dlg=document.getElementById("dishDialog");
+  if(typeof dlg.showModal==="function")dlg.showModal();else dlg.setAttribute("open","");
+}
+document.getElementById("wkMenu").onclick=e=>{
+  const b=e.target.closest(".wk-name");if(b)openDishDialog(b.dataset.dishName);
+};
+document.getElementById("dishDlgClose").onclick=()=>document.getElementById("dishDialog").close();
+document.getElementById("dishDialog").onclick=e=>{if(e.target.id==="dishDialog")document.getElementById("dishDialog").close()};
 document.addEventListener("click",e=>{if(e.target.closest(".wk-recommend"))recommendByWeather()});
 document.getElementById("wkDlgClose").onclick=closeRecDialog;
 document.getElementById("wkDlgCancel").onclick=closeRecDialog;
@@ -1503,7 +1551,7 @@ document.getElementById("addForm").onsubmit=e=>{
   save();f.reset();document.getElementById("addPanel").hidden=true;render();
 };
 document.getElementById("export").onclick=()=>{
-  const blob=new Blob([JSON.stringify({custom,hidden:[...hidden],addedSug:[...addedSug],rejectedSug:[...rejectedSug],dislikedSug:[...dislikedSug],weekly:[...weekly],lastWeek:[...lastWeek]},null,2)],{type:"application/json"});
+  const blob=new Blob([JSON.stringify({custom,hidden:[...hidden],addedSug:[...addedSug],rejectedSug:[...rejectedSug],dislikedSug:[...dislikedSug],weekly:[...weekly],lastWeek:[...lastWeek],bought:[...bought]},null,2)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="美食清单备份.json";a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
@@ -1512,7 +1560,7 @@ document.getElementById("importFile").onchange=e=>{
   if(!requireEdit())return;
   const file=e.target.files[0];if(!file)return;
   const r=new FileReader();r.onload=()=>{
-    try{const d=JSON.parse(r.result);if(Array.isArray(d.custom))custom=d.custom;if(Array.isArray(d.hidden))hidden=new Set(d.hidden);if(Array.isArray(d.addedSug))addedSug=new Set(d.addedSug);if(Array.isArray(d.rejectedSug))rejectedSug=new Set(d.rejectedSug);if(Array.isArray(d.dislikedSug))dislikedSug=new Set(d.dislikedSug);if(Array.isArray(d.weekly))weekly=new Set(d.weekly);if(Array.isArray(d.lastWeek))lastWeek=new Set(d.lastWeek);save();saveWeekly();saveLastWeek();render();renderSuggest();renderWeekly();queueSync();alert("导入成功")}
+    try{const d=JSON.parse(r.result);if(Array.isArray(d.custom))custom=d.custom;if(Array.isArray(d.hidden))hidden=new Set(d.hidden);if(Array.isArray(d.addedSug))addedSug=new Set(d.addedSug);if(Array.isArray(d.rejectedSug))rejectedSug=new Set(d.rejectedSug);if(Array.isArray(d.dislikedSug))dislikedSug=new Set(d.dislikedSug);if(Array.isArray(d.weekly))weekly=new Set(d.weekly);if(Array.isArray(d.lastWeek))lastWeek=new Set(d.lastWeek);if(Array.isArray(d.bought))bought=new Set(d.bought);save();saveWeekly();saveLastWeek();saveBought();render();renderSuggest();renderWeekly();queueSync();alert("导入成功")}
     catch(err){alert("导入失败：文件格式不对")}
   };r.readAsText(file);
 };
@@ -1649,9 +1697,10 @@ function persistAll(){
     localStorage.setItem("foodList_dislikedSug",JSON.stringify([...dislikedSug]));
     localStorage.setItem(WEEK_KEY,JSON.stringify([...weekly]));
     localStorage.setItem(LASTWEEK_KEY,JSON.stringify([...lastWeek]));
+    localStorage.setItem(BOUGHT_KEY,JSON.stringify([...bought]));
   }catch(e){}
 }
-function syncData(){return {custom:custom,hidden:[...hidden],addedSug:[...addedSug],rejectedSug:[...rejectedSug],dislikedSug:[...dislikedSug],weekly:[...weekly],lastWeek:[...lastWeek]}}
+function syncData(){return {custom:custom,hidden:[...hidden],addedSug:[...addedSug],rejectedSug:[...rejectedSug],dislikedSug:[...dislikedSug],weekly:[...weekly],lastWeek:[...lastWeek],bought:[...bought]}}
 function applySyncData(d){
   if(!d||typeof d!=="object")return false;
   try{
@@ -1662,6 +1711,7 @@ function applySyncData(d){
     if(Array.isArray(d.dislikedSug))dislikedSug=new Set(d.dislikedSug);
     if(Array.isArray(d.weekly))weekly=new Set(d.weekly);
     if(Array.isArray(d.lastWeek))lastWeek=new Set(d.lastWeek);
+    if(Array.isArray(d.bought))bought=new Set(d.bought);
     invalidateData();persistAll();render();renderSuggest();renderWeekly();
     return true;
   }catch(e){return false}
