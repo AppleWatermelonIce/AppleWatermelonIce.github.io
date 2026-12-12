@@ -120,7 +120,8 @@ button.primary:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(226,
 .stats b{color:var(--rose)}
 
 .bar{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center;justify-content:center;margin-bottom:var(--s3)}
-.hint{font-size:var(--xs)}
+.hint{font-size:var(--xs);font-weight:400;color:#9a8f80;margin-left:6px}
+.rail-toggle{display:none}
 
 /* 筛选 */
 .filters{margin:var(--s3) 0}
@@ -180,6 +181,7 @@ button.primary:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(226,
   backdrop-filter:blur(5px) saturate(.96);-webkit-backdrop-filter:blur(5px) saturate(.96);
   border:1px solid rgba(255,255,255,.6);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 6px 20px rgba(92,75,83,.06)}
+.dish{content-visibility:auto;contain-intrinsic-size:auto 210px}
 .js-ready .dish:not(.revealed){opacity:0;transform:translateY(26px) scale(.98)}
 .dish.revealed{opacity:1;transform:none;transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1),box-shadow .4s ease}
 .dish.revealed:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(226,83,127,.17)}
@@ -208,7 +210,7 @@ button.primary:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(226,
   backdrop-filter:blur(5px) saturate(.96);-webkit-backdrop-filter:blur(5px) saturate(.96);
   border:1px solid rgba(255,255,255,.6);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 6px 20px rgba(92,75,83,.06)}
-.panel.rec{background:rgba(255,244,248,.84)}
+.panel.rec{background:rgba(255,244,248,.84);max-width:520px;margin-left:auto;margin-top:var(--s3)}
 .rec .rline{display:flex;gap:var(--s1);flex-wrap:wrap;margin-top:var(--s1)}
 .rec .rline span{background:#fff;border:0.5px solid var(--line);border-radius:20px;padding:0 var(--s1);font-size:var(--xs)}
 .sug .item{border-bottom:0.5px solid var(--line);padding:var(--s2) 0;display:flex;gap:var(--s2);align-items:flex-start}
@@ -251,7 +253,7 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
 .docs-body code{background:var(--tint);padding:1px 5px;border-radius:5px;font-size:11px}
 
 /* 每周食谱 */
-.viewtabs{display:flex;justify-content:center;gap:var(--s1);margin:var(--s2) 0 var(--s3)}
+.viewtabs{display:flex;justify-content:center;gap:var(--s1)}
 .viewtab{border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.56);border-radius:20px;padding:6px 20px;font-size:var(--sm)}
 .viewtab.on{background:linear-gradient(135deg,var(--pink),var(--rose));border-color:#fff;color:#fff;font-weight:700;box-shadow:0 4px 14px rgba(226,83,127,.24)}
 .wk-add{position:absolute;top:6px;right:6px;width:24px;height:24px;padding:0;border-radius:50%;font-size:var(--xs);line-height:1;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.8)}
@@ -276,7 +278,7 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
 .wk-chip .wk-name{cursor:pointer;border:0;background:none;padding:0;color:inherit;font:inherit}
 .wk-chip .wk-name:hover{color:var(--rose);text-decoration:underline}
 .dish-dialog .dish-dlg-body{padding:4px 2px}
-.dish-dlg-card{padding:var(--s2);border-radius:14px;background:rgba(255,255,255,.7);border:0.5px solid var(--line)}
+.dish-dlg-card{padding:var(--s2);border-radius:14px;background:#fff;border:0.5px solid var(--line)}
 .dish-dlg-card h3{margin:0 0 8px;font-size:var(--md)}
 .dish-dlg-card .metrics{margin:0 0 10px}
 .dish-dlg-card .badges{margin:0 0 12px}
@@ -304,8 +306,8 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
 .wk-item.bought b{opacity:.45;text-decoration:line-through}
 .wk-empty{font-size:var(--xs);opacity:.7;padding:var(--s2) 0}
 .wk-dialog{width:min(420px,92vw);border:1px solid rgba(255,255,255,.8);border-radius:18px;padding:var(--s3);color:var(--ink);
-  background:rgba(255,255,255,.94);box-shadow:0 20px 60px rgba(92,75,83,.24)}
-.wk-dialog::backdrop{background:rgba(92,75,83,.28);backdrop-filter:blur(3px)}
+  background:#fffdfd;box-shadow:0 24px 70px rgba(92,75,83,.32)}
+.wk-dialog::backdrop{background:rgba(92,75,83,.4);backdrop-filter:blur(4px)}
 .wk-dlg-head{display:flex;justify-content:space-between;align-items:center;gap:var(--s2);margin-bottom:var(--s2)}
 .wk-dlg-head b{color:var(--rose);font-size:var(--sm)}
 .wk-dlg-head button{border:0;background:none;font-size:var(--lg);padding:0 var(--s1)}
@@ -324,7 +326,15 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
   .paper-top{height:118px}
   .tab-cat{width:96px;top:-56px}.tab-cat.l{left:2%}.tab-cat.r{right:2%}
   .inner{width:92%;padding:var(--s3) 0 var(--s3)}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--s1)}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:var(--s2)}
+  .rail-title{display:flex;align-items:center;justify-content:space-between;cursor:pointer;
+    font-size:var(--sm);font-weight:700;color:var(--rose);padding:8px 12px;margin:0 0 var(--s2);
+    border-radius:12px;background:rgba(255,255,255,.5);border:0.5px solid var(--line)}
+  .rail-title .hint{font-size:var(--xs)}
+  .rail-toggle{display:inline-block;transition:transform .2s;font-size:var(--md)}
+  .rail.collapsed .rail-toggle{transform:rotate(-90deg)}
+  .rail.collapsed .row,.rail.collapsed .filters,.rail.collapsed .stats{display:none}
+  .panel.rec{max-width:none;margin-left:0}
   .group{flex-direction:column;align-items:flex-start;gap:4px}
   .stats{gap:4px var(--s2)}
 }
@@ -372,16 +382,15 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
   <div class="inner">
     <div class="bar">
       <button class="primary" id="addToggle" data-edit>添加菜品</button>
-      <span class="hint" id="count"></span>
-    </div>
-    <div class="viewtabs" id="viewTabs">
-      <button class="viewtab on" data-v="list">美食清单</button>
-      <button class="viewtab" data-v="weekly">每周食谱</button>
+      <div class="viewtabs" id="viewTabs">
+        <button class="viewtab on" data-v="list">美食清单</button>
+        <button class="viewtab" data-v="weekly">每周食谱</button>
+      </div>
     </div>
     <div id="listView">
     <div class="layout">
-    <aside class="rail">
-      <div class="rail-title">筛选</div>
+    <aside class="rail" id="rail">
+      <div class="rail-title" id="railTitle"><span>筛选 <span class="hint" id="count"></span></span><span class="rail-toggle" aria-hidden="true">⌄</span></div>
       <div class="row">
         <input type="search" id="q" placeholder="搜索菜名 配料">
         <button id="reset">清除筛选</button>
@@ -413,9 +422,9 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
       </form>
     </div>
 
-    <div class="panel rec" id="seasonRec"></div>
     <main id="list"></main>
     <details class="excluded"><summary>已排除记录</summary><div id="excludedList"></div></details>
+    <div class="panel rec" id="seasonRec"></div>
 
     <div class="panel sug" id="suggestBox">
       <details>
@@ -1577,15 +1586,21 @@ document.documentElement.classList.add('js-ready');
     if(io)io.disconnect();
     const cards=[...document.querySelectorAll('.dish')];
     if(reduce){cards.forEach(c=>c.classList.add('revealed'));return}
-    io=new IntersectionObserver(es=>es.filter(e=>e.isIntersecting).forEach((e,i)=>{
-      setTimeout(()=>{e.target.classList.add('revealed');io.unobserve(e.target)},i*55);
-    }),{rootMargin:'0px 0px -6% 0px',threshold:.04});
+    io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('revealed');io.unobserve(e.target)}})},{rootMargin:'0px 0px -6% 0px',threshold:.04});
     cards.forEach(c=>io.observe(c));
   }
   new MutationObserver(()=>arm()).observe(document.getElementById('list'),{childList:true});
   arm();
 })();
 render();renderSuggest();renderWeekly();
+
+/* 手机端筛选折叠 */
+(function(){
+  const rail=document.getElementById('rail'),title=document.getElementById('railTitle');
+  if(!rail||!title)return;
+  if(matchMedia('(max-width:700px)').matches)rail.classList.add('collapsed');
+  title.addEventListener('click',()=>rail.classList.toggle('collapsed'));
+})();
 
 /* 交错圆点 + Magnetic 交互：整体漂移用 CSS 动画跑在合成层，JS 只在指针交互时逐点计算并脏检查写入 */
 (function(){
