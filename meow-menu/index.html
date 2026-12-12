@@ -256,9 +256,10 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
 .viewtab.on{background:linear-gradient(135deg,var(--pink),var(--rose));border-color:#fff;color:#fff;font-weight:700;box-shadow:0 4px 14px rgba(226,83,127,.24)}
 .wk-add{position:absolute;top:6px;right:6px;width:24px;height:24px;padding:0;border-radius:50%;font-size:var(--xs);line-height:1;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.8)}
 .dish.has-del .wk-add{right:30px}
-.wk-add.on,.wk-pick.on{background:var(--rose);border-color:#fff;color:#fff}
+.wk-add.on{background:var(--rose);border-color:#fff;color:#fff}
 .rec .rline .wk-pick{font-size:var(--xs);padding:0 var(--s1);border-radius:20px;background:#fff}
-.wk-pick.on::after{content:" ✓"}
+.rec .rline .wk-pick.on{border-color:var(--rose);color:inherit}
+.wk-pick.on::after{content:"✓";display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;margin-left:5px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--rose));color:#fff;font-size:10px;vertical-align:middle}
 .weekly-panel{border-radius:16px;padding:var(--s3);margin-bottom:var(--s3);
   background:linear-gradient(135deg,rgba(255,255,255,.62),rgba(255,253,250,.5));
   backdrop-filter:blur(6px) saturate(.96);-webkit-backdrop-filter:blur(6px) saturate(.96);
