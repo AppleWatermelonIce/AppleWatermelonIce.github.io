@@ -288,7 +288,8 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
   background:rgba(255,247,240,.6);border:0.5px dashed rgba(154,143,128,.5)}
 .wk-last .wk-last-head{color:#9a8f80;margin-bottom:3px}
 .wk-last .wk-last-chip{display:inline-block;padding:1px 9px;margin:0 6px 5px 0;border-radius:14px;
-  background:rgba(255,255,255,.7);border:0.5px solid var(--line)}
+  background:rgba(255,255,255,.7);border:0.5px solid var(--line);cursor:pointer;font:inherit;color:inherit}
+.wk-last .wk-last-chip:hover{color:var(--rose);border-color:var(--rose)}
 .wk-last .wk-last-chip.dup{background:var(--tint);color:var(--rose)}
 .wk-last .wk-last-chip.dup::after{content:" 本周又有";font-size:var(--xs);opacity:.8}
 .badges .b.last{background:rgba(154,143,128,.16);color:#8a7f70}
@@ -471,7 +472,7 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
           <li>配料用顿号 <code>、</code> 分隔，只写决定这道菜的关键料；盐、油、糖等通用调料不写。</li>
           <li>全清单不使用「香菜」，任何新菜都不要写香菜。</li>
           <li>肉蛋配料要写到采购形态，避免买错：猪肉标部位+切法（如「猪里脊（切丝）」「猪里脊（切块）」）；牛肉标部位（牛腩统一写「牛腩/牛肋条」、牛里脊标切法）；鸡肉标部位（鸡翅中、鸡腿肉、鸡胸肉）；生鸡蛋用于生食的写「可生食鸡蛋」。</li>
-          <li>周食谱采购项带采购勾选框（已购打勾，状态存 <code>foodList_bought</code>，随保存上周/一键重置清空）；点击已选菜名弹窗展示对应卡片完整信息。</li>
+          <li>周食谱采购项带采购勾选框（已购打勾，状态存 <code>foodList_bought</code>，随保存上周/一键重置清空）；点击本周已选菜名或上周吃过的菜名，均弹窗展示对应卡片完整信息。</li>
           <li>括号内说明在采购统计时会自动去掉（如「吊龙（牛肉）」只按「吊龙」计）。</li>
           <li>周食谱采购分类由 <code>ingGroup()</code> 判定，顺序：精确表 <code>ING_EXACT</code> → 肉类 <code>MEAT_ING</code> → 主食 <code>STAPLE_ING</code> → 调料 <code>SEASON_ING</code> → 其余素菜。</li>
           <li>新增配料若含调味字却属素菜/主食（如洋葱、蒜苗、蒜薹、青蒜、鸡油饭、醋饭），或含肉字却属素菜/调料（如牛肝菌、鸡枞、蟹味菇、蒸鱼豉油、鱼露），必须在 <code>ING_EXACT</code> 里精确登记，避免子串误判。</li>
@@ -1300,7 +1301,7 @@ function renderWeekly(){
   const lastName=[...lastWeek];
   document.getElementById("wkLast").innerHTML=lastName.length
     ?`<div class="wk-last-head">上周吃过 ${lastName.length} 道（灰底是本周又选的，可换换）：</div>`+
-      lastName.map(n=>`<span class="wk-last-chip ${weekly.has(n)?"dup":""}">${esc(n)}</span>`).join("")
+      lastName.map(n=>`<button class="wk-last-chip ${weekly.has(n)?"dup":""}" data-dish-name="${esc(n)}" title="查看卡片详情">${esc(n)}</button>`).join("")
     :``;
   document.querySelectorAll(".wk-del").forEach(b=>b.onclick=()=>{
     if(!requireEdit())return;
@@ -1526,6 +1527,9 @@ function openDishDialog(name){
 }
 document.getElementById("wkMenu").onclick=e=>{
   const b=e.target.closest(".wk-name");if(b)openDishDialog(b.dataset.dishName);
+};
+document.getElementById("wkLast").onclick=e=>{
+  const b=e.target.closest(".wk-last-chip");if(b)openDishDialog(b.dataset.dishName);
 };
 document.getElementById("dishDlgClose").onclick=()=>document.getElementById("dishDialog").close();
 document.getElementById("dishDialog").onclick=e=>{if(e.target.id==="dishDialog")document.getElementById("dishDialog").close()};
