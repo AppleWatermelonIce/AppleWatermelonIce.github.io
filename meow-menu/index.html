@@ -69,8 +69,10 @@ input,select,textarea{font-family:var(--font-en),var(--font-body);font-size:inhe
   transform:translate(-50%,-50%) rotate(-12deg);
   background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMTUwIj48ZyBmaWxsPSIjRTc5OEE1Ij48ZWxsaXBzZSBjeD0iNzAiIGN5PSIyNyIgcng9IjE1IiByeT0iMjAiIHRyYW5zZm9ybT0icm90YXRlKC0xMiA3MCAyNykiLz48ZWxsaXBzZSBjeD0iMTMwIiBjeT0iMjciIHJ4PSIxNSIgcnk9IjIwIiB0cmFuc2Zvcm09InJvdGF0ZSgxMiAxMzAgMjcpIi8+PGVsbGlwc2UgY3g9IjM2IiBjeT0iNTYiIHJ4PSIxNSIgcnk9IjE4IiB0cmFuc2Zvcm09InJvdGF0ZSgtMjUgMzYgNTYpIi8+PGVsbGlwc2UgY3g9IjE2NCIgY3k9IjU2IiByeD0iMTUiIHJ5PSIxOCIgdHJhbnNmb3JtPSJyb3RhdGUoMjUgMTY0IDU2KSIvPjxwYXRoIGQ9Ik0xMDAgNDYgQzcwIDQ2IDQ4IDY2IDQ4IDk0IEM0OCAxMTIgNjYgMTE4IDgwIDExNCBDOTAgMTExIDk2IDEwMyAxMDAgOTggQzEwNCAxMDMgMTEwIDExMSAxMjAgMTE0IEMxMzQgMTE4IDE1MiAxMTIgMTUyIDk0IEMxNTIgNjYgMTMwIDQ2IDEwMCA0NiBaIi8+PC9nPjwvc3ZnPg==") center/contain no-repeat;
   opacity:.18;pointer-events:none}
+.dots-shift{position:absolute;inset:0;will-change:transform;animation:dotDrift 12s linear infinite}
+@keyframes dotDrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-72px,0)}}
 .dots-bg .dot{position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;
-  background:var(--dot);opacity:.85;will-change:transform}
+  background:var(--dot);opacity:.85}
 
 .paper-top{width:100%;height:120px;display:block;margin:0;opacity:0;
   animation:softIn 1.8s cubic-bezier(.16,1,.3,1) forwards}
@@ -314,7 +316,7 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
 @media(max-width:400px){
   .paper-title{font-size:24px;white-space:normal;line-height:1.3}.grid{grid-template-columns:1fr}}
 @media(max-width:700px),(pointer:coarse){html,button,.chip,summary,input,select,textarea,.mouse-cat-on,.mouse-cat-on button,.mouse-cat-on .chip,.mouse-cat-on summary,.mouse-cat-on input,.mouse-cat-on select,.mouse-cat-on textarea{cursor:auto}#mouse-cat{display:none}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.paper-top,.paper-title,.paper-mid,.paper-bot,.inner,.corner-cat,.float-cat,.dish,.tab-cat{opacity:1!important;transform:none!important;filter:none!important}.float-cat{transform:translateX(8px)!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.paper-top,.paper-title,.paper-mid,.paper-bot,.inner,.corner-cat,.float-cat,.dish,.tab-cat{opacity:1!important;transform:none!important;filter:none!important}.float-cat{transform:translateX(8px)!important}.dots-shift{transform:none!important}}
 
 .sync-btn{min-width:30px;padding:4px 8px;opacity:.5;transition:opacity .2s}
 .sync-btn[data-state="ok"]{opacity:1;color:#2f9e6f}
@@ -1042,17 +1044,20 @@ function saveLastWeek(){try{localStorage.setItem(LASTWEEK_KEY,JSON.stringify([..
 let weather={season:currentSeason(),temp:null,city:"",source:"日期"};
 let weatherCache=null;
 const decorate=d=>({...d,seasons:seasonOf(d),heat:heatOf(d),oil:oilOf(d),cold:coldOf(d),meal:mealOf(d),kind:kindOf(d)});
-const all=()=>{const seen=new Set();
-  return SEED.map((d,i)=>({id:"s"+i,name:d[0],region:d[1],status:d[2],tags:d[3].split("|"),ing:d[4],note:d[5],seed:true}))
+// 菜品派生结果缓存：custom/hidden 变化时才失效，筛选/切换不再重复 decorate 全部菜品
+let _dataCache=null,_weekCache=null,_filterSig="";
+function invalidateData(){_dataCache=null;_weekCache=null;_filterSig=""}
+const all=()=>{if(_dataCache)return _dataCache;const seen=new Set();
+  return (_dataCache=SEED.map((d,i)=>({id:"s"+i,name:d[0],region:d[1],status:d[2],tags:d[3].split("|"),ing:d[4],note:d[5],seed:true}))
   .concat(custom.map((d,i)=>({...d,id:"c"+i,seed:false})))
   .filter(d=>!hidden.has(d.id))
   .filter(d=>{if(seen.has(d.name))return false;seen.add(d.name);return true})
-  .map(decorate);};
-const allForWeek=()=>{const seen=new Set();
-  return SEED.map((d,i)=>({id:"s"+i,name:d[0],region:d[1],status:d[2],tags:d[3].split("|"),ing:d[4],note:d[5],seed:true}))
+  .map(decorate));};
+const allForWeek=()=>{if(_weekCache)return _weekCache;const seen=new Set();
+  return (_weekCache=SEED.map((d,i)=>({id:"s"+i,name:d[0],region:d[1],status:d[2],tags:d[3].split("|"),ing:d[4],note:d[5],seed:true}))
   .concat(custom.map((d,i)=>({...d,id:"c"+i,seed:false})))
   .filter(d=>{const k=d.name||"";if(!k||seen.has(k))return false;seen.add(k);return true})
-  .map(decorate);};
+  .map(decorate));};
 
 const PREP=new Set(["原味炸鸡","夫妻肺片","卤肥肠","泡椒凤爪","口水鸡","盐水鸭","酱牛肉","卤牛腱","卤鸡爪","卤味拼盘","钵钵鸡","麻辣花生","香肠","腊肉","午餐肉","速冻水饺","螺蛳粉","方便面","泡面","酸辣粉"]);
 const WHOLE=new Set(["叉烧","烧鹅","烧鸭"]);
@@ -1203,7 +1208,7 @@ async function recommendByWeather(){
 }
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function save(){if(!requireEdit())return;localStorage.setItem("foodList_custom",JSON.stringify(custom));localStorage.setItem("foodList_hidden",JSON.stringify([...hidden]));localStorage.setItem("foodList_addedSug",JSON.stringify([...addedSug]));localStorage.setItem("foodList_rejectedSug",JSON.stringify([...rejectedSug]));localStorage.setItem("foodList_dislikedSug",JSON.stringify([...dislikedSug]));queueSync()}
+function save(){if(!requireEdit())return;invalidateData();localStorage.setItem("foodList_custom",JSON.stringify(custom));localStorage.setItem("foodList_hidden",JSON.stringify([...hidden]));localStorage.setItem("foodList_addedSug",JSON.stringify([...addedSug]));localStorage.setItem("foodList_rejectedSug",JSON.stringify([...rejectedSug]));localStorage.setItem("foodList_dislikedSug",JSON.stringify([...dislikedSug]));queueSync()}
 
 const MEAT_TAG=new Set(["猪肉","牛肉","羊肉","鸡肉","鸭鹅","内脏","鱼","虾蟹","蟹","贝类","海鲜","水产"]);
 const MEAT_ING=/猪肉|五花|里脊|排骨|牛肉|牛腩|牛柳|牛舌|牛肚|牛骨|牛油|牛排|肥牛|和牛|牛腱|牛杂|羊肉|羊骨|羊排|羊腿|羔羊|鸡腿|鸡胸|鸡翅|鸡爪|鸡胗|鸡心|鸡肉|鸡蛋|土鸡|童子鸡|凤爪|鸡丁|鸡丝|鸡块|鸭血|鸭杂|鸭腿|烤鸭|烧鹅|鹅肝|鸭|鹅|鹌鹑蛋|皮蛋|蛋黄|蛋清|蛋液|煮蛋|煎蛋|鱼片|鱼头|鱼丸|武昌鱼|鲈鱼|黑鱼|石斑鱼|三文鱼|桂鱼|鲤鱼|鳕鱼|鳗鱼|鳝鱼|黄鳝|鱼|虾|蟹|蛤|贝|生蚝|花螺|鲍鱼|鱿鱼|章鱼|花甲|蛏子|螺蛳|薄壳|海鲜|海参|花胶|瑶柱|火腿|午餐肉|香肠|腊肠|腊肉|叉烧|肥肠|猪大肠|猪腰|猪肚|猪小排|猪小肠|猪手|猪脚|猪蹄|猪颈|猪梅|肘子|瘦肉|腊汁|脆哨|咸肉|血肠|肠衣|筒骨|毛肚|牛蛙|甲鱼/;
@@ -1306,6 +1311,13 @@ function buildFilters(){
   const data=all();
   const rc={};data.forEach(d=>rc[d.region]=(rc[d.region]||0)+1);
   const regions=[...new Set(data.map(d=>d.region))].sort((a,b)=>a==="家常菜"?-1:b==="家常菜"?1:rc[b]-rc[a]||a.localeCompare(b,"zh"));
+  const sig=regions.join("|")+"#"+custom.length;
+  const chips=document.querySelectorAll("#filters .chip");
+  if(sig===_filterSig&&chips.length){
+    chips.forEach(c=>c.classList.toggle("on",state.f[c.dataset.k].has(c.dataset.v)));
+    return;
+  }
+  _filterSig=sig;
   const stName={"2":"love","1":"ok","0":"no","3":"try"};
   const pairs=arr=>arr.map(x=>Array.isArray(x)?x:[x,x]);
   const kc={};data.forEach(d=>kc[kindOf(d)]=(kc[kindOf(d)]||0)+1);
@@ -1316,10 +1328,11 @@ function buildFilters(){
     pairs(items).map(([v,t])=>`<span class="chip ${key==="status"?"st-"+stName[v]:""} ${state.f[key].has(v)?"on":""}" data-k="${key}" data-v="${esc(v)}">${esc(t)}</span>`).join("")+
     `</div></div>`).join("");
   document.getElementById("regionList").innerHTML=regions.map(r=>`<option value="${esc(r)}">`).join("");
-  document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{
+  document.getElementById("filters").onclick=e=>{
+    const c=e.target.closest(".chip");if(!c)return;
     const k=c.dataset.k,v=c.dataset.v,s=state.f[k];
     s.has(v)?s.delete(v):s.add(v); c.classList.toggle("on"); render();
-  });
+  };
 }
 
 function match(d){
@@ -1384,42 +1397,38 @@ function render(){
     '<div class="rline" style="margin-top:10px"><button class="wk-recommend">按气温推荐</button><button id="seasonFilter">查看'+cs+'季全部</button></div>';
   document.getElementById("seasonFilter").onclick=()=>{state.f.season=new Set([cs]);render();document.getElementById("list").scrollIntoView()};
   document.getElementById("excludedList").innerHTML=data.filter(d=>d.status===0).map(d=>esc(d.name)).join("、");
-  document.querySelectorAll(".del").forEach(b=>b.onclick=()=>{
-    if(!requireEdit())return;
-    const id=b.dataset.id;
-    const ci=custom.findIndex((_,i)=>"c"+i===id);
-    if(ci>=0){if(custom[ci].sugName)addedSug.delete(custom[ci].sugName);custom.splice(ci,1)}
-    save();render();renderSuggest();
-  });
 }
+document.getElementById("list").onclick=e=>{
+  const b=e.target.closest(".del");if(!b||!requireEdit())return;
+  const id=b.dataset.id;
+  const ci=custom.findIndex((_,i)=>"c"+i===id);
+  if(ci>=0){if(custom[ci].sugName)addedSug.delete(custom[ci].sugName);custom.splice(ci,1)}
+  save();render();renderSuggest();
+};
 function renderSuggest(){
   const pending=SUGGEST.filter(s=>!addedSug.has(s[0])&&!rejectedSug.has(s[0])&&!dislikedSug.has(s[0]));
   document.getElementById("sugCount").textContent=pending.length;
   document.getElementById("suggest").innerHTML=pending.length?pending.map((s,i)=>
     `<div class="item"><div class="why"><b>${esc(s[0])}</b> <span class="b">${esc(s[1])}</span><br>${esc(s[2])}<br><span style="color:#9a8f80">配料：${esc(s[4].replace(/\|/g,"、"))}</span></div>`+
     `<div class="sugActs" data-edit><button data-i="${esc(s[0])}" class="addSug">喜欢</button><button data-i="${esc(s[0])}" class="rejSug">不感兴趣</button><button data-i="${esc(s[0])}" class="disSug">不喜欢</button></div></div>`).join(""):`<div class="panel empty">候选已处理完毕</div>`;
-  document.querySelectorAll(".addSug").forEach(b=>b.onclick=()=>{
-    if(!requireEdit())return;
-    const name=b.dataset.i;
+}
+document.getElementById("suggest").onclick=e=>{
+  const b=e.target.closest(".addSug,.rejSug,.disSug");if(!b||!requireEdit())return;
+  const name=b.dataset.i;
+  if(b.classList.contains("addSug")){
     const s=SUGGEST.find(x=>x[0]===name);
     if(!s||addedSug.has(name))return;
     addedSug.add(name);rejectedSug.delete(name);dislikedSug.delete(name);
     custom.push({name:s[0],region:s[1],status:2,tags:s[3].split("|"),ing:s[4],note:"按口味推荐",fromSug:true,sugName:s[0]});
     save();render();renderSuggest();
-  });
-  document.querySelectorAll(".rejSug").forEach(b=>b.onclick=()=>{
-    if(!requireEdit())return;
-    const name=b.dataset.i;
+  }else if(b.classList.contains("rejSug")){
     if(!name||rejectedSug.has(name))return;
     rejectedSug.add(name);addedSug.delete(name);dislikedSug.delete(name);save();renderSuggest();
-  });
-  document.querySelectorAll(".disSug").forEach(b=>b.onclick=()=>{
-    if(!requireEdit())return;
-    const name=b.dataset.i;
+  }else{
     if(!name||dislikedSug.has(name))return;
     dislikedSug.add(name);addedSug.delete(name);rejectedSug.delete(name);save();renderSuggest();
-  });
-}
+  }
+};
 function openCfgDialog(){
   if(!requireEdit())return;
   renderCfgList();
@@ -1525,66 +1534,71 @@ document.documentElement.classList.add('js-ready');
 })();
 render();renderSuggest();renderWeekly();
 
-/* 交错圆点 + Magnetic 交互（按 magnetic-grid.html 实现） */
+/* 交错圆点 + Magnetic 交互：整体漂移用 CSS 动画跑在合成层，JS 只在指针交互时逐点计算并脏检查写入 */
 (function(){
   const wrap = document.getElementById('dotsBg');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const R = 70, R2 = R*R;                     // 影响半径
+  const R = 70, R2 = R*R;
   const ptr = {x:-1e4, y:-1e4, on:false};
-  let dots = [];
-  const GAP = () => innerWidth < 600 ? 44 : 36;  // 窄屏加大间距，省性能
+  let dots = [], layer = null, running = false, driftDur = 12000;
+  const GAP = () => innerWidth < 600 ? 44 : 36;
 
   function build(){
-    wrap.innerHTML = ''; dots = [];
     const g = GAP(), gw = g/2;
-    let row = 0;
+    dots = [];
+    let row = 0, html = '';
     for (let y = -g + gw; y < innerHeight + 2*g; y += g, row++){
-      const offset = (row % 2) * gw;           // 隔行偏移半格 = 交错排布
+      const offset = (row % 2) * gw;
       for (let x = gw + offset; x < innerWidth; x += g){
-        const el = document.createElement('i');
-        el.className = 'dot';
-        el.style.left = x + 'px';
-        el.style.top  = y + 'px';
-        wrap.appendChild(el);
-        dots.push({el, x, y, cx:x, cy:y, vx:0, vy:0});
+        html += `<i class="dot" style="left:${x}px;top:${y}px"></i>`;
+        dots.push({x, y, cx:0, cy:0, vx:0, vy:0, px:0, py:0, el:null});
       }
     }
+    if (!layer){ layer = document.createElement('div'); layer.className = 'dots-shift'; wrap.appendChild(layer) }
+    layer.innerHTML = html;
+    driftDur = (g*2)/0.006;                       // 与原先 0.006px/ms 的漂移速度一致
+    layer.style.animationDuration = driftDur + 'ms';
+    const els = layer.children;
+    for (let i = 0; i < dots.length; i++) dots[i].el = els[i];
   }
 
-  function move(x, y){ ptr.x = x; ptr.y = y; ptr.on = true; }
-  addEventListener('pointermove', e => move(e.clientX, e.clientY), {passive:true});
-  addEventListener('pointerdown', e => move(e.clientX, e.clientY), {passive:true});
-  addEventListener('pointerleave', () => ptr.on = false);
-  addEventListener('pointerup', () => ptr.on = false);
-  addEventListener('touchmove', e => { const t=e.touches[0]; move(t.clientX, t.clientY); }, {passive:true});
-  addEventListener('touchend', () => ptr.on = false);
-
   function frame(){
-    const g = GAP();
-    const yOff = (performance.now() * 0.006) % (g*2);   // 整片波点缓慢向上平移
+    let moving = false;
     for (const d of dots){
-      const bx = d.x;
-      const by = d.y - yOff;
       if (ptr.on){
         const dx = d.cx - ptr.x, dy = d.cy - ptr.y, dist2 = dx*dx + dy*dy;
         if (dist2 < R2 && dist2 > 0.01){
           const dist = Math.sqrt(dist2), f = (1 - dist/R) * 4;
-          d.vx += dx/dist * f; d.vy += dy/dist * f;   // 推离指针
+          d.vx += dx/dist * f; d.vy += dy/dist * f;
         }
       }
-      d.vx += (bx - d.cx) * 0.08;  // 回弹到上移后的基准点
-      d.vy += (by - d.cy) * 0.08;
-      d.vx *= 0.85; d.vy *= 0.85;   // 阻尼
+      d.vx += (d.x - d.cx) * 0.08;                // 回弹到基准点
+      d.vy += (d.y - d.cy) * 0.08;
+      d.vx *= 0.85; d.vy *= 0.85;
       d.cx += d.vx; d.cy += d.vy;
-      d.el.style.transform = `translate3d(${d.cx-d.x}px,${d.cy-d.y}px,0)`;
+      const ox = d.cx - d.x, oy = d.cy - d.y;
+      if (Math.abs(ox - d.px) > 0.15 || Math.abs(oy - d.py) > 0.15){
+        d.el.style.transform = `translate3d(${ox}px,${oy}px,0)`;
+        d.px = ox; d.py = oy;
+      }
+      if (Math.abs(ox) > 0.15 || Math.abs(oy) > 0.15 || Math.abs(d.vx) > 0.05 || Math.abs(d.vy) > 0.05) moving = true;
     }
+    if (!ptr.on && !moving){ running = false; return }
     requestAnimationFrame(frame);
   }
+  function wake(){ if (!running && !reduce){ running = true; requestAnimationFrame(frame) } }
+  function move(x, y){ ptr.x = x; ptr.y = y; ptr.on = true; wake() }
+
+  addEventListener('pointermove', e => move(e.clientX, e.clientY), {passive:true});
+  addEventListener('pointerdown', e => move(e.clientX, e.clientY), {passive:true});
+  addEventListener('pointerleave', () => ptr.on = false);
+  addEventListener('pointerup', () => ptr.on = false);
+  addEventListener('touchmove', e => { const t=e.touches[0]; move(t.clientX, t.clientY) }, {passive:true});
+  addEventListener('touchend', () => ptr.on = false);
 
   build();
-  if (!reduce) frame();
   let timer;
-  addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(build, 150); });
+  addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(build, 150) });
 })();
 
 // 桌面端：用跟随鼠标的图片播放 GIF 动画（CSS cursor 只显示静态首帧）
@@ -1648,7 +1662,7 @@ function applySyncData(d){
     if(Array.isArray(d.dislikedSug))dislikedSug=new Set(d.dislikedSug);
     if(Array.isArray(d.weekly))weekly=new Set(d.weekly);
     if(Array.isArray(d.lastWeek))lastWeek=new Set(d.lastWeek);
-    persistAll();render();renderSuggest();renderWeekly();
+    invalidateData();persistAll();render();renderSuggest();renderWeekly();
     return true;
   }catch(e){return false}
 }
