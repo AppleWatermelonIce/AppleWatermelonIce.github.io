@@ -1416,9 +1416,9 @@ function render(){
     .sort((a,b)=>b.sc-a.sc||a.i-b.i)
     .slice(0,24).map(x=>x.d);
   document.getElementById("seasonRec").innerHTML=
-    '<b>当季推荐</b><span> '+rec.length+' 道</span>'+
-    '<div class="rline">'+rec.map(d=>'<button class="wk-pick ${weekly.has(d.name)?"on":""}" data-wk-name="'+esc(d.name)+'" aria-pressed="'+(weekly.has(d.name)?"true":"false")+'">'+esc(d.name)+'</button>').join("")+'</div>'+
-    '<div class="rline" style="margin-top:10px"><button class="wk-recommend">按气温推荐</button><button id="seasonFilter">查看'+cs+'季全部</button></div>';
+    `<b>当季推荐</b><span> ${rec.length} 道</span>`+
+    `<div class="rline">${rec.map(d=>`<button class="wk-pick ${weekly.has(d.name)?"on":""}" data-wk-name="${esc(d.name)}" aria-pressed="${weekly.has(d.name)?"true":"false"}">${esc(d.name)}</button>`).join("")}</div>`+
+    `<div class="rline" style="margin-top:10px"><button class="wk-recommend">按气温推荐</button><button id="seasonFilter">查看${cs}季全部</button></div>`;
   document.getElementById("seasonFilter").onclick=()=>{state.f.season=new Set([cs]);render();document.getElementById("list").scrollIntoView()};
   document.getElementById("excludedList").innerHTML=data.filter(d=>d.status===0).map(d=>esc(d.name)).join("、");
 }
@@ -1716,7 +1716,7 @@ function applySyncData(d){
     return true;
   }catch(e){return false}
 }
-async function syncPull(){
+async function syncPull(quiet){
   const r=await fetch("https://api.github.com/gists/"+SYNC_GIST,{headers:{Authorization:"Bearer "+syncToken,Accept:"application/vnd.github+json"}});
   if(!r.ok)throw new Error("gist read "+r.status);
   const info=await r.json();
@@ -1724,16 +1724,32 @@ async function syncPull(){
   if(!f||!f.content)return false;
   let p;try{p=JSON.parse(f.content)}catch(e){return false}
   const ra=Number(p&&p.at||0),la=Number(localStorage.getItem(SYNC_AT_KEY)||0);
-  // 首次连接：本地已有自定义改动则以本地为准上传，避免被云端默认配置覆盖；空白新设备才拉取云端
-  if(!la){
-    const localHasData=custom.length>0||hidden.size>0||weekly.size>0||lastWeek.size>0||dislikedSug.size>0
+  // 首次连接：仅当云端尚未建立(at=0或无data)才用本地初始化；云端已有数据时一律以云端为准，避免本地旧数据反向覆盖
+  if(!la&&(!ra||!p.data)){
+    const localHasData=custom.length>0||hidden.size>0||weekly.size>0||lastWeek.size>0||bought.size>0||dislikedSug.size>0
       ||addedSug.size!==DEFAULT_ADDED_SUG.length||rejectedSug.size!==DEFAULT_REJECTED_SUG.length
       ||[...addedSug].some(x=>!DEFAULT_ADDED_SUG.includes(x))
       ||[...rejectedSug].some(x=>!DEFAULT_REJECTED_SUG.includes(x));
     if(localHasData){await syncPush();return false}
+    return false;
   }
-  if(ra>la&&p.data){applySyncData(p.data);try{localStorage.setItem(SYNC_AT_KEY,String(ra))}catch(e){}return true}
+  // 本地有待推送改动时跳过拉取，避免覆盖未同步的操作
+  if(syncTimer)return false;
+  if(ra>la&&p.data){
+    try{localStorage.setItem(SYNC_AT_KEY,String(ra))}catch(e){}
+    if(JSON.stringify(syncData())!==JSON.stringify(p.data)){applySyncData(p.data);if(!quiet)setSyncState("ok");return true}
+    if(!quiet)setSyncState("ok");
+    return false;
+  }
   return false;
+}
+function startSyncPoll(){
+  if(window._syncPollOn)return;
+  window._syncPollOn=true;
+  setInterval(()=>{if(syncReady&&!syncBusy&&!syncTimer&&!document.hidden)syncPull(true).catch(()=>{})},8000);
+  document.addEventListener("visibilitychange",()=>{
+    if(!document.hidden&&syncReady&&!syncBusy&&!syncTimer)syncPull(true).catch(()=>{});
+  });
 }
 async function syncPush(){
   if(!syncToken||syncBusy)return;
@@ -1757,6 +1773,7 @@ async function initSync(pass){
   if(!t){setSyncState("fail");return}
   syncToken=t;syncReady=true;setSyncState("loading");
   try{await syncPull();setSyncState("ok")}catch(e){setSyncState("fail")}
+  startSyncPoll();
 }
 document.getElementById("syncBtn").onclick=async()=>{
   if(!syncReady){alert("请先输入访问口令");return}
