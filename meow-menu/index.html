@@ -90,7 +90,7 @@ body::before{content:"";position:fixed;inset:-15%;z-index:-1;pointer-events:none
 @keyframes bgFlow{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(2%,1.5%,0) scale(1.08)}}
 .paper-mid{opacity:0;animation:softIn 1.8s cubic-bezier(.16,1,.3,1) forwards}
 .paper-bot{opacity:0;animation:softIn 1.8s cubic-bezier(.16,1,.3,1) forwards}
-@keyframes softIn{from{opacity:0;filter:blur(6px);transform:translateY(14px)}to{opacity:1;filter:blur(0);transform:none}}
+@keyframes softIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes gifIn{to{opacity:1}}
 .paper-mid{position:relative;display:flow-root;margin:0;padding-top:var(--s2)}
 .paper-bot{width:100%;height:34px;display:block;margin:0}
@@ -134,8 +134,7 @@ button.primary:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(226,
 .chips{display:flex;gap:var(--s1);flex-wrap:wrap}
 .chip{border:1px solid rgba(255,255,255,.6);border-radius:14px;padding:5px 13px;font-size:var(--xs);
   color:#4a4149;font-weight:400;user-select:none;white-space:nowrap;
-  background:linear-gradient(135deg,rgba(255,255,255,.6),rgba(255,253,250,.52));
-  backdrop-filter:blur(6px) saturate(.96);-webkit-backdrop-filter:blur(6px) saturate(.96);
+  background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(255,253,250,.85));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 8px rgba(92,75,83,.05);
   transition:border-color .25s ease-out,background .25s ease-out,transform .25s ease-out}
 .chip:hover{border-color:var(--pink);transform:translateY(-1px)}
@@ -177,8 +176,7 @@ button.primary:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(226,
 .region small{font-size:var(--xs);font-weight:400}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--s3)}
 .dish{border-radius:16px;padding:var(--s3);position:relative;color:#3f3840;font-weight:400;
-  background:linear-gradient(135deg,rgba(255,255,255,.46),rgba(255,253,250,.38));
-  backdrop-filter:blur(5px) saturate(.96);-webkit-backdrop-filter:blur(5px) saturate(.96);
+  background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(255,253,250,.85));
   border:1px solid rgba(255,255,255,.6);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 6px 20px rgba(92,75,83,.06)}
 .dish{}
@@ -206,8 +204,7 @@ button.primary:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(226,
 
 /* 当季 / 候选 / 排除 */
 .panel{border-radius:16px;padding:var(--s3);margin-bottom:var(--s3);
-  background:linear-gradient(135deg,rgba(255,255,255,.46),rgba(255,253,250,.38));
-  backdrop-filter:blur(5px) saturate(.96);-webkit-backdrop-filter:blur(5px) saturate(.96);
+  background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(255,253,250,.85));
   border:1px solid rgba(255,255,255,.6);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 6px 20px rgba(92,75,83,.06)}
 .panel.rec{background:rgba(255,244,248,.84);max-width:520px;margin-left:auto;margin-top:var(--s3)}
@@ -308,12 +305,15 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
 .wk-item b[data-ing-dishes]:hover{color:var(--rose);text-decoration:underline}
 .ing-dishes{padding:4px 2px}
 .ing-dishes .hint{font-size:var(--xs);color:#9a8f80;margin-bottom:8px}
-.ing-dishes .dish-mini{display:block;width:100%;text-align:left;font-size:var(--sm);padding:8px 10px;margin-bottom:6px;border-radius:12px;background:#fff;border:0.5px solid var(--line)}
-.ing-dishes .dish-mini:hover{border-color:var(--rose)}
+.ing-dishes .dish-mini{display:block;width:100%;text-align:left;font-size:var(--sm);padding:8px 10px;margin-bottom:6px;border-radius:12px;background:#fff;border:0.5px solid var(--line);cursor:pointer}
+.ing-dishes .dish-mini:hover{border-color:var(--rose);background:#fff5f8}
 .wk-empty{font-size:var(--xs);opacity:.7;padding:var(--s2) 0}
 .wk-dialog{width:min(420px,92vw);border:1px solid rgba(255,255,255,.8);border-radius:18px;padding:var(--s3);color:var(--ink);
   background:#fffdfd;box-shadow:0 24px 70px rgba(92,75,83,.32)}
 .wk-dialog::backdrop{background:rgba(92,75,83,.4);backdrop-filter:blur(4px)}
+/* 弹窗处于浏览器顶层，跟随猫咪图会被遮住；弹窗内恢复原生光标 */
+.mouse-cat-on dialog[open],.mouse-cat-on dialog[open] *{cursor:auto}
+.mouse-cat-on dialog[open] button,.mouse-cat-on dialog[open] .wk-name,.mouse-cat-on dialog[open] b[data-ing-dishes]{cursor:pointer}
 .wk-dlg-head{display:flex;justify-content:space-between;align-items:center;gap:var(--s2);margin-bottom:var(--s2)}
 .wk-dlg-head b{color:var(--rose);font-size:var(--sm)}
 .wk-dlg-head button{border:0;background:none;font-size:var(--lg);padding:0 var(--s1)}
@@ -346,7 +346,7 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
 }
 @media(max-width:400px){
   .paper-title{font-size:24px;white-space:normal;line-height:1.3}.grid{grid-template-columns:1fr}}
-@media(max-width:700px),(pointer:coarse){html,button,.chip,summary,input,select,textarea,.mouse-cat-on,.mouse-cat-on button,.mouse-cat-on .chip,.mouse-cat-on summary,.mouse-cat-on input,.mouse-cat-on select,.mouse-cat-on textarea{cursor:auto}#mouse-cat{display:none}}
+@media(max-width:700px),(pointer:coarse){html,button,.chip,summary,input,select,textarea,.mouse-cat-on,.mouse-cat-on button,.mouse-cat-on .chip,.mouse-cat-on summary,.mouse-cat-on input,.mouse-cat-on select,.mouse-cat-on textarea{cursor:auto}#mouse-cat{display:none}body::before{animation:none}.dots-bg{background-image:radial-gradient(var(--dot) 3px,transparent 3px),radial-gradient(var(--dot) 3px,transparent 3px);background-size:44px 44px;background-position:0 0,22px 22px;filter:none}.dots-shift{display:none}.paper::before,.rail{backdrop-filter:none;-webkit-backdrop-filter:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.paper-top,.paper-title,.paper-mid,.paper-bot,.inner,.corner-cat,.float-cat,.dish,.tab-cat{opacity:1!important;transform:none!important;filter:none!important}.float-cat{transform:translateX(8px)!important}.dots-shift{transform:none!important}}
 
 .sync-btn{min-width:30px;padding:4px 8px;opacity:.5;transition:opacity .2s}
@@ -1515,7 +1515,7 @@ document.getElementById("cfgClose").onclick=()=>{
   const d=document.getElementById("cfgDialog");
   if(typeof d.close==="function")d.close();else d.removeAttribute("open");
 };
-document.getElementById("q").oninput=e=>{state.q=e.target.value;render()};
+let _qTimer=0;document.getElementById("q").oninput=e=>{state.q=e.target.value;clearTimeout(_qTimer);_qTimer=setTimeout(render,120)};
 document.getElementById("reset").onclick=()=>{
   state={q:"",f:{food:new Set(),taste:new Set(),method:new Set(),region:new Set(),status:new Set(),season:new Set(),meal:new Set(),kind:new Set()}};
   document.getElementById("q").value="";render();
@@ -1645,12 +1645,15 @@ render();renderSuggest();renderWeekly();
 (function(){
   const wrap = document.getElementById('dotsBg');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isCoarse = () => matchMedia('(pointer:coarse)').matches || innerWidth <= 700;
   const R = 70, R2 = R*R;
   const ptr = {x:-1e4, y:-1e4, on:false};
   let dots = [], layer = null, running = false, driftDur = 12000;
-  const GAP = () => innerWidth < 600 ? 44 : 36;
+  const GAP = () => innerWidth < 900 ? 52 : 48;
 
   function build(){
+    if(isCoarse()){ if(layer) layer.style.display='none'; return }
+    if(layer) layer.style.display='';
     const g = GAP(), gw = g/2;
     dots = [];
     let row = 0, html = '';
@@ -1696,13 +1699,12 @@ render();renderSuggest();renderWeekly();
   function wake(){ if (!running && !reduce){ running = true; requestAnimationFrame(frame) } }
   function move(x, y){ ptr.x = x; ptr.y = y; ptr.on = true; wake() }
 
-  addEventListener('pointermove', e => move(e.clientX, e.clientY), {passive:true});
-  addEventListener('pointerdown', e => move(e.clientX, e.clientY), {passive:true});
-  addEventListener('pointerleave', () => ptr.on = false);
-  addEventListener('pointerup', () => ptr.on = false);
-  addEventListener('touchmove', e => { const t=e.touches[0]; move(t.clientX, t.clientY) }, {passive:true});
-  addEventListener('touchend', () => ptr.on = false);
-
+  if(!isCoarse()){
+    addEventListener('pointermove', e => move(e.clientX, e.clientY), {passive:true});
+    addEventListener('pointerdown', e => move(e.clientX, e.clientY), {passive:true});
+    addEventListener('pointerleave', () => ptr.on = false);
+    addEventListener('pointerup', () => ptr.on = false);
+  }
   build();
   let timer;
   addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(build, 150) });
@@ -1718,7 +1720,8 @@ render();renderSuggest();renderWeekly();
   img.id='mouse-cat'; img.src='data:image/gif;base64,'+mm[1];
   document.body.appendChild(img);
   document.documentElement.classList.add('mouse-cat-on');
-  const move=(x,y)=>{img.style.transform=`translate3d(${x-32}px,${y-32}px,0)`;img.style.opacity='1'};
+  let tx=0,ty=0,raf=0;
+  const move=(x,y)=>{tx=x-32;ty=y-32;img.style.opacity='1';if(!raf)raf=requestAnimationFrame(()=>{raf=0;img.style.transform=`translate3d(${tx}px,${ty}px,0)`})};
   addEventListener('pointermove',e=>move(e.clientX,e.clientY),{passive:true});
   addEventListener('pointerdown',e=>move(e.clientX,e.clientY),{passive:true});
   addEventListener('pointerleave',()=>img.style.opacity='0');
