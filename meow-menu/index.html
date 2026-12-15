@@ -181,7 +181,7 @@ button.primary:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(226,
   backdrop-filter:blur(5px) saturate(.96);-webkit-backdrop-filter:blur(5px) saturate(.96);
   border:1px solid rgba(255,255,255,.6);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 6px 20px rgba(92,75,83,.06)}
-.dish{content-visibility:auto;contain-intrinsic-size:auto 210px}
+.dish{}
 .js-ready .dish:not(.revealed){opacity:0;transform:translateY(26px) scale(.98)}
 .dish.revealed{opacity:1;transform:none;transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1),box-shadow .4s ease}
 .dish.revealed:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(226,83,127,.17)}
@@ -283,7 +283,7 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
 .dish-dlg-card .metrics{margin:0 0 10px}
 .dish-dlg-card .badges{margin:0 0 12px}
 .dish-dlg-card .ing{line-height:1.7;font-size:var(--sm)}
-.dish-dlg-card .note{margin-top:10px;padding-top:10px;border-top:0.5px dashed var(--line);line-height:1.7;font-size:var(--sm);color:#9a8f80}
+.dish-dlg-card .note{margin-top:10px;padding-top:10px;border-top:0.5px dashed var(--line);line-height:1.7;font-size:var(--sm);color:#9a8f80;white-space:pre-line}
 .wk-chip .wk-del{width:17px;height:17px;line-height:15px;padding:0;border-radius:50%;border:0;background:var(--tint);color:var(--rose);font-size:13px;cursor:pointer}
 .wk-chip .wk-del:hover{background:var(--rose);color:#fff}
 .wk-last{font-size:var(--xs);line-height:1.9;margin:0 0 var(--s3);padding:var(--s2) var(--s2);border-radius:12px;
@@ -304,6 +304,12 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
 .wk-item i.buy:hover{border-color:var(--rose)}
 .wk-item.bought i.buy{background:var(--rose);border-color:var(--rose)}
 .wk-item.bought b{opacity:.45;text-decoration:line-through}
+.wk-item b[data-ing-dishes]{cursor:pointer}
+.wk-item b[data-ing-dishes]:hover{color:var(--rose);text-decoration:underline}
+.ing-dishes{padding:4px 2px}
+.ing-dishes .hint{font-size:var(--xs);color:#9a8f80;margin-bottom:8px}
+.ing-dishes .dish-mini{display:block;width:100%;text-align:left;font-size:var(--sm);padding:8px 10px;margin-bottom:6px;border-radius:12px;background:#fff;border:0.5px solid var(--line)}
+.ing-dishes .dish-mini:hover{border-color:var(--rose)}
 .wk-empty{font-size:var(--xs);opacity:.7;padding:var(--s2) 0}
 .wk-dialog{width:min(420px,92vw);border:1px solid rgba(255,255,255,.8);border-radius:18px;padding:var(--s3);color:var(--ink);
   background:#fffdfd;box-shadow:0 24px 70px rgba(92,75,83,.32)}
@@ -458,6 +464,10 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
       <div class="wk-dlg-head"><b id="dishDlgTitle"></b><button id="dishDlgClose" aria-label="关闭">×</button></div>
       <div class="dish-dlg-body" id="dishDlgBody"></div>
     </dialog>
+    <dialog class="wk-dialog dish-dialog" id="ingDishesDialog">
+      <div class="wk-dlg-head"><b id="ingDishesDlgTitle"></b><button id="ingDishesDlgClose" aria-label="关闭">×</button></div>
+      <div class="ing-dishes" id="ingDishesDlgBody"></div>
+    </dialog>
     <details class="docs">
       <summary>菜品维护规则 · 点击展开（供后续 AI 查阅执行）</summary>
       <div class="docs-body">
@@ -583,7 +593,7 @@ const SEED = [
 ["可颂（Croissant）", "西餐欧陆", 2, "面食粉类|甜品烘焙", "", "算入面包类"],
 ["贝果（Bagel）", "西餐欧陆", 1, "面食粉类|甜品烘焙", "", "提到算面包，未明确评价"],
 ["巴斯克芝士蛋糕（Basque cheesecake）", "西餐欧陆", 2, "蛋|芝士|甜口|甜品烘焙", "", "喜欢；不喜欢提拉米苏"],
-["冬阴功汤", "东南亚", 2, "虾蟹|菌菇|酸辣|酸汤|汤羹", "虾、香茅、南姜、柠檬叶、青柠汁、椰浆、草菇、辣椒", "上次吃的泰式很好吃"],
+["冬阴功汤", "东南亚", 2, "虾蟹|菌菇|酸辣|酸汤|汤羹", "虾、草菇、椰浆、青柠汁、冬阴功底料包", "1. 冬阴功底料包加水煮开。\n2. 下草菇煮 3 分钟，加虾煮至变色。\n3. 倒椰浆、挤青柠汁，微沸即关火勿大滚。"],
 ["炸虾片", "东南亚", 2, "虾蟹|炸物|主食小吃", "虾片、油", ""],
 ["炭烤猪颈肉", "东南亚", 2, "猪肉|烧烤|咸鲜", "猪颈肉、鱼露、蒜、白糖", ""],
 ["东南亚咖喱", "东南亚", 2, "咖喱|炖煮", "椰浆、咖喱酱、鸡肉/牛肉、土豆、洋葱", "与日式、印度咖喱均不同"],
@@ -616,7 +626,7 @@ const SEED = [
 ["串串香", "川渝", 2, "内脏|牛肉|麻辣|火锅", "竹签食材、牛油锅底、茼蒿、蘸料", ""],
 ["回锅肉", "川渝", 2, "猪肉|咸鲜|炒菜", "五花肉、豆瓣酱、蒜苗、豆豉", ""],
 ["爆腰花", "川渝", 2, "内脏|泡菜发酵|酸辣|炒菜", "猪腰、泡椒、姜蒜、葱、醋", ""],
-["蒜泥白肉", "川渝", 2, "猪肉|麻辣|凉拌", "五花肉、蒜泥、红油、黄瓜、酱油", ""],
+["蒜泥白肉", "川渝", 2, "猪肉|麻辣|凉拌", "五花肉、蒜泥、红油、黄瓜、酱油", "1. 五花肉整块冷水下锅煮至断生，焖 10 分钟。\n2. 捞出入冰水镇凉，切薄片。\n3. 蒜泥加酱油、红油调汁。\n4. 黄瓜垫底码肉片，淋蒜泥红油汁。"],
 ["蒜蓉粉丝虾", "粤菜/潮汕", 2, "虾蟹|咸鲜|蒸菜", "虾、粉丝、蒜蓉、蒸鱼豉油、葱", ""],
 ["蒜蓉粉丝蒸扇贝", "粤菜/潮汕", 2, "贝类|咸鲜|蒸菜", "扇贝、粉丝、蒜蓉、蒸鱼豉油、葱", ""],
 ["夫妻肺片", "川渝", 2, "牛肉|内脏|麻辣|凉拌", "牛舌、牛肚、牛肉、红油、花椒、花生、蒜泥、复制酱油", ""],
@@ -668,14 +678,14 @@ const SEED = [
 ["新疆大盘鸡", "新疆", 2, "鸡肉|土豆|麻辣|炖煮", "鸡块、土豆、皮带面、干辣椒、洋葱、姜蒜", ""],
 ["新疆炒拉条子", "新疆", 2, "面食粉类|羊肉|炒菜", "拉条子、羊肉、青红椒、洋葱、孜然", ""],
 ["新疆手抓饭", "新疆", 2, "羊肉|米饭|炖煮", "羊肉、大米、胡萝卜、洋葱、葡萄干", ""],
-["清炖羊肉", "新疆", 1, "羊肉|汤羹|清淡", "羊肉、姜、葱、花椒、盐", "看食材"],
+["清炖羊肉", "新疆", 1, "羊肉|汤羹|清淡", "羊肉、姜、葱、花椒、盐", "1. 羊肉冷水下锅加姜焯水，撇沫捞出。\n2. 换清水，加姜片、葱段、十几粒花椒。\n3. 大火烧开转小火炖 60～90 分钟。\n4. 出锅前加盐调味，撒葱花。"],
 ["新疆烤包子", "新疆", 2, "羊肉|面食粉类|烧烤", "羊肉、洋葱、面皮、孜然、辣椒面", ""],
 ["馕", "新疆", 2, "面食粉类|主食小吃", "面粉、水、酵母、盐", ""],
 ["清水羊肉", "新疆", 2, "羊肉|汤羹|清淡", "羊肉、姜、葱、花椒、盐", ""],
 ["新疆烤羊腿", "新疆", 2, "羊肉|烧烤", "羊腿、孜然、辣椒面、蒜、盐", ""],
-["贵州酸汤牛肉火锅", "贵州", 2, "牛肉|酸汤|酸辣|火锅", "牛肉、红酸汤、木姜子、豆腐、蔬菜、茼蒿", ""],
-["贵州酸汤鱼", "贵州", 2, "鱼|酸汤|酸辣|火锅", "鱼、红酸汤、木姜子、豆腐、蔬菜、茼蒿", ""],
-["贵州酸汤粉", "贵州", 2, "面食粉类|酸汤|酸辣|汤羹", "米粉、酸汤、猪肉末、蔬菜", ""],
+["贵州酸汤牛肉火锅", "贵州", 2, "牛肉|酸汤|酸辣|火锅", "牛肉、豆腐、蔬菜、茼蒿、红酸汤底料包", ""],
+["贵州酸汤鱼", "贵州", 2, "鱼|酸汤|酸辣|火锅", "鱼、豆腐、蔬菜、茼蒿、红酸汤底料包", ""],
+["贵州酸汤粉", "贵州", 2, "面食粉类|酸汤|酸辣|汤羹", "米粉、猪肉末、蔬菜、酸汤底料包", ""],
 ["贵州辣子鸡", "贵州", 2, "鸡肉|麻辣|炒菜", "鸡肉、干辣椒、花椒、姜蒜", ""],
 ["肠旺面", "贵州", 2, "内脏|面食粉类|麻辣|汤羹", "面条、肥肠、鸭血、红油、脆哨", ""],
 ["遵义羊肉粉", "贵州", 2, "羊肉|面食粉类|麻辣|汤羹", "米粉、羊肉、羊汤、辣椒", ""],
@@ -742,7 +752,7 @@ const SEED = [
 ["筒骨汤（海带或萝卜）", "家常菜", 2, "猪肉|蔬菜|汤羹|清淡", "筒骨、海带或白萝卜、姜、盐", ""],
 ["排骨汤（玉米或海带）", "家常菜", 2, "猪肉|蔬菜|汤羹|清淡", "排骨、玉米或海带、姜、盐", ""],
 ["鸡汤", "家常菜", 2, "鸡肉|汤羹|清淡", "鸡、姜、葱、盐", ""],
-["鸡蛋羹", "家常菜", 2, "蛋|清淡|蒸菜", "鸡蛋、温水、生抽、香油", ""],
+["鸡蛋羹", "家常菜", 2, "蛋|清淡|蒸菜", "鸡蛋、温水、生抽、香油", "1. 蛋液加约 1.5 倍温水打匀，过筛去泡。\n2. 碗上扣盘子（或用带盖蒸碗），水开后中小火蒸 8～10 分钟。\n3. 关火焖 2 分钟再揭盖。\n4. 淋生抽、香油。"],
 ["煎鸡蛋", "家常菜", 2, "蛋|清淡|炒菜", "鸡蛋、油", ""],
 ["青椒炒肥肠", "川渝", 2, "内脏|麻辣|炒菜", "猪肥肠、青椒、洋葱、姜蒜、豆瓣酱、料酒", "川湘家常，按川渝归类"],
 ["爆炒鳝鱼", "江浙沪", 2, "鱼|咸鲜|炒菜", "鳝鱼、洋葱、青椒、姜蒜、料酒、生抽", "按淮扬归类"],
@@ -759,7 +769,7 @@ const SEED = [
 ["瑞士卷（盒马 / Ole'）", "西餐欧陆", 2, "蛋|甜口|甜品烘焙", "鸡蛋、面粉、淡奶油、糖、牛奶", "标准名瑞士卷（Swiss roll）；盒马、Ole' 为购买渠道"],
 ["白玉卷（Ole'）", "日料", 2, "甜口|甜品烘焙", "白玉粉/糯米皮、淡奶油、水果或豆沙馅", "标准名白玉卷（白玉粉/糯米皮），Ole' 为购买渠道"],
 ["紫菜炒饭", "家常菜", 2, "米饭|海鲜|咸鲜|炒菜", "米饭、紫菜、鸡蛋、葱花、生抽、油", "标准名紫菜炒饭（亦称海苔炒饭）"],
-["老妈蹄花", "川渝", 2, "猪肉|汤羹|炖煮|清淡", "猪蹄、芸豆、姜、葱、料酒、盐、花椒", "成都名菜标准名老妈蹄花（亦称老妈蹄花汤）"],
+["老妈蹄花", "川渝", 2, "猪肉|汤羹|炖煮|清淡", "猪蹄、芸豆、姜、葱、料酒、盐、花椒", "1. 猪蹄切块焯水洗净；芸豆提前泡 2 小时。\n2. 加姜葱、料酒、花椒，大火烧开转小火炖 1 小时。\n3. 下芸豆再炖 40～60 分钟至蹄软豆烂。\n4. 加盐调味，撒葱花。"],
 ["芥末章鱼", "日料", 2, "海鲜|生鲜冷食|麻辣", "章鱼、芥末、酱油", ""],
 ["纳豆", "日料", 0, "豆腐豆制品|泡菜发酵|凉拌", "黄豆、纳豆菌、酱油", "不好吃"],
 ["哈尔滨红肠", "东北", 0, "猪肉|烟熏|咸鲜", "猪肉、淀粉、蒜、烟熏料", "明确不喜欢，避免推荐此类"],
@@ -773,16 +783,16 @@ const SEED = [
 ["酸菜白肉锅", "东北", 3, "猪肉|泡菜发酵|酸汤|火锅", "五花肉、东北酸菜、粉条、冻豆腐、姜蒜、茼蒿", "按口味推荐"],
 ["韩式泡菜汤", "朝鲜族/韩餐", 3, "猪肉|泡菜发酵|酸辣|汤羹", "辣白菜、五花肉、豆腐、洋葱、葱", "按口味推荐；原名：泡菜汤（韩式）；配料按常见做法"],
 ["辣白菜炒饭", "朝鲜族/韩餐", 3, "猪肉|泡菜发酵|酸辣|炒菜", "米饭、辣白菜、鸡蛋、午餐肉、海苔", "按口味推荐"],
-["酸汤肥牛", "川渝", 3, "牛肉|酸汤|酸辣|汤羹", "肥牛、金针菇、黄灯笼椒、酸汤、蒜", "按口味推荐"],
+["酸汤肥牛", "川渝", 3, "牛肉|酸汤|酸辣|汤羹", "肥牛、金针菇、蒜、金汤酸汤底料包", "按口味推荐"],
 ["水煮牛肉", "川渝", 3, "牛肉|麻辣|炖煮", "牛里脊（切片）、豆芽、莴笋、豆瓣酱、花椒、干辣椒", "按口味推荐"],
 ["藤椒鸡", "川渝", 3, "鸡肉|麻辣|凉拌", "鸡腿、藤椒油、花椒、葱姜、生抽", "按口味推荐"],
-["酸汤猪脚", "贵州", 3, "猪肉|酸汤|酸辣|火锅", "猪脚、红酸汤、木姜子、豆腐、蔬菜、茼蒿", "按口味推荐"],
+["酸汤猪脚", "贵州", 3, "猪肉|酸汤|酸辣|火锅", "猪脚、豆腐、蔬菜、茼蒿、红酸汤底料包", "按口味推荐"],
 ["豆米火锅", "贵州", 3, "蔬菜|咸鲜|火锅", "四季豆米、五花肉、豆腐、辣椒面、茼蒿", "按口味推荐"],
 ["羊肉泡馍", "陕西", 3, "羊肉|面食粉类|清淡|汤羹", "羊肉、馍、羊汤、粉丝、糖蒜", "按口味推荐"],
 ["酸菜白肉血肠", "东北", 3, "内脏|泡菜发酵|酸辣|炖煮", "酸菜、血肠、五花肉、粉条、姜蒜", "按口味推荐；原名：酸菜血肠；配料按常见做法"],
 ["辣白菜炒五花肉", "朝鲜族/韩餐", 3, "猪肉|泡菜发酵|酸辣|炒菜", "辣白菜、五花肉、洋葱、蒜、糖", "按口味推荐；原名：泡菜炒五花肉；配料按常见做法"],
 ["酸菜牛肉面", "川渝", 3, "牛肉|面食粉类|泡菜发酵|汤羹", "面条、酸菜、牛肉、青菜、辣椒油", "按口味推荐"],
-["冬阴功海鲜锅", "东南亚", 3, "海鲜|酸辣|酸汤|火锅", "虾、鱿鱼、香茅、柠檬叶、椰浆、草菇、茼蒿", "按口味推荐；亦称冬阴功汤；配料按常见做法"],
+["冬阴功海鲜锅", "东南亚", 3, "海鲜|酸辣|酸汤|火锅", "虾、鱿鱼、草菇、茼蒿、椰浆、冬阴功底料包", "按口味推荐；亦称冬阴功汤；配料按常见做法"],
 ["柠檬酸辣凤爪", "东南亚", 3, "鸡肉|酸辣|凉拌", "凤爪、柠檬、小米辣、蒜、鱼露", "按口味推荐；亦称柠檬凤爪；配料按常见做法"],
 ["啫啫黄鳝煲", "粤菜/潮汕", 3, "水产|咸鲜|炒菜", "黄鳝、姜葱蒜、柱侯酱、料酒", ""],
 ["啫啫鸡煲", "粤菜/潮汕", 3, "鸡肉|咸鲜|炒菜", "鸡块、姜葱蒜、柱侯酱、料酒", ""],
@@ -799,7 +809,7 @@ const SEED = [
 ["卤肥肠", "川渝", 2, "内脏|卤味|咸鲜|麻辣", "", ""],
 ["奶油炖菜", "日料", 3, "鸡肉|蔬菜|甜口|炖煮", "鸡腿、土豆、胡萝卜、洋葱、奶油、牛奶", "按口味推荐"],
 ["酸辣藕带", "湖北", 2, "蔬菜|酸辣|凉拌", "藕带、泡椒、蒜、白醋", ""],
-["酸汤蹄花", "贵州", 3, "猪肉|酸汤|酸辣|火锅", "猪蹄、红酸汤、木姜子、芸豆、姜、茼蒿", "按口味推荐"],
+["酸汤蹄花", "贵州", 3, "猪肉|酸汤|酸辣|火锅", "猪蹄、芸豆、姜、茼蒿、红酸汤底料包", "按口味推荐"],
 ["干炸里脊", "东北", 3, "猪肉|炸物|咸鲜", "猪里脊（切条）、淀粉、盐、椒盐、油", "按口味推荐"],
 ["香酥鸡腿", "家常菜", 3, "鸡肉|炸物|咸鲜", "鸡腿、姜蒜、酱油、淀粉、油", "按口味推荐"],
 ["韩式炸鸡翅", "朝鲜族/韩餐", 3, "鸡肉|炸物|芝士", "鸡翅中、韩式辣酱、芝士粉、裹粉", "按口味推荐"],
@@ -809,7 +819,7 @@ const SEED = [
 ["蒜香烤茄子", "家常菜", 3, "蔬菜|烧烤|蒜香", "茄子、蒜蓉、葱、生抽、油", "按口味推荐"],
 ["烤生蚝", "粤菜/潮汕", 3, "贝类|烧烤|蒜香", "生蚝、蒜蓉、粉丝、葱、蒸鱼豉油", "按口味推荐"],
 ["韩式烤牛舌", "朝鲜族/韩餐", 3, "牛肉|烧烤|咸鲜", "牛舌、盐、柠檬、蒜、生菜", "按口味推荐"],
-["迷迭香烤鸡", "西餐欧陆", 3, "鸡肉|烧烤|清淡", "鸡腿、迷迭香、橄榄油、蒜、柠檬", "按口味推荐"],
+["迷迭香烤鸡", "西餐欧陆", 3, "鸡肉|烧烤|清淡", "鸡腿、盐、黑胡椒、椒盐粉、橄榄油、蒜末、迷迭香碎、柠檬、迷迭香枝、糖水", "1. 鸡腹塞半个柠檬、3 瓣蒜、2 枝迷迭香。\n2. 鸡皮擦干、冷藏风干 8～12 小时；不刷柠檬汁，可刷薄糖水上色。\n3. 表面抹盐、黑胡椒、椒盐粉、橄榄油、蒜末、少量迷迭香碎。\n4. 出炉放鲜迷迭香点缀；进阶刷迷迭香黄油于肉面。"],
 ["土耳其烤肉", "西餐欧陆", 3, "羊肉|烧烤|咸鲜", "羊肉、酸奶、孜然、洋葱、番茄", "按口味推荐"],
 ["萝卜牛腩汤", "粤菜/潮汕", 3, "牛肉|蔬菜|汤羹|清淡", "牛腩/牛肋条、白萝卜、姜、陈皮、盐", "按口味推荐"],
 ["海带豆腐汤", "家常菜", 3, "豆腐豆制品|海鲜|汤羹|清淡", "海带、豆腐、虾皮、姜、葱", "按口味推荐"],
@@ -820,20 +830,20 @@ const SEED = [
 ["藤椒鸡丁", "川渝", 3, "鸡肉|麻辣|炒菜", "鸡丁、藤椒、青椒、姜蒜、生抽", "按口味推荐"],
 ["黑椒牛柳", "粤菜/潮汕", 3, "牛肉|咸鲜|炒菜", "牛里脊（切条）、黑胡椒、洋葱、彩椒、蚝油", "按口味推荐"],
 ["孜然牛肉", "西北", 3, "牛肉|咸鲜|炒菜", "牛肉、孜然、洋葱、辣椒面、油", "按口味推荐"],
-["土豆炖牛腩", "家常菜", 3, "牛肉|土豆|炖煮", "牛腩/牛肋条、土豆、胡萝卜、姜、酱油", "按口味推荐"],
+["土豆炖牛腩", "家常菜", 3, "牛肉|土豆|炖煮", "牛腩/牛肋条、土豆、胡萝卜、姜、酱油", "1. 牛腩冷水下锅加姜焯水，撇净浮沫。\n2. 爆香姜片，下牛腩翻炒，加酱油上色。\n3. 加热水没过，小火炖 60～90 分钟至软。\n4. 加土豆、胡萝卜块再炖 15～20 分钟收汁。"],
 ["牛肉干", "内蒙古", 3, "牛肉|咸鲜|主食小吃", "", "按口味推荐"],
 ["葱爆牛肉", "京津冀/鲁菜", 3, "牛肉|咸鲜|炒菜", "牛肉、大葱、姜蒜、生抽、油", "按口味推荐"],
 ["辣炒花蛤", "家常菜", 3, "贝类|麻辣|炒菜", "花蛤、干辣椒、蒜、葱、料酒", "按口味推荐"],
 ["清蒸石斑鱼", "粤菜/潮汕", 3, "鱼|清淡|蒸菜", "石斑鱼、葱姜、蒸鱼豉油、热油", "按口味推荐"],
 ["鱼香茄子", "川渝", 3, "猪肉|泡菜发酵|甜口|炒菜", "茄子、猪肉末、泡椒、姜蒜、糖醋、葱", "按口味推荐"],
-["蒜薹炒肉", "家常菜", 3, "猪肉|咸鲜|炒菜", "猪肉、蒜薹、姜蒜、生抽、油", "按口味推荐"],
-["青椒炒肉丝", "家常菜", 2, "猪肉|咸鲜|炒菜", "猪里脊（切丝）、青椒、姜蒜、生抽、淀粉", ""],
+["蒜薹炒肉", "家常菜", 3, "猪肉|咸鲜|炒菜", "猪肉、蒜薹、姜蒜、生抽、油", "1. 肉片加生抽淀粉腌 10 分钟，热油滑炒变色盛出。\n2. 余油爆香姜蒜，下蒜薹大火炒至断生，回锅补生抽炒匀起锅。"],
+["青椒炒肉丝", "家常菜", 2, "猪肉|咸鲜|炒菜", "猪里脊（切丝）、青椒、姜蒜、生抽、淀粉", "1. 里脊切丝，加生抽、淀粉抓匀腌 10 分钟。\n2. 热锅冷油滑散肉丝，变色即盛出。\n3. 余油爆香姜蒜，下青椒丝大火炒至断生。\n4. 回锅肉丝，补少许生抽快炒起锅。"],
 ["酸菜炒肉", "东北", 3, "猪肉|泡菜发酵|酸辣|炒菜", "东北酸菜、五花肉、粉条、姜蒜、干辣椒", "按口味推荐"],
 ["梅菜扣肉", "粤菜/潮汕", 3, "猪肉|咸鲜|蒸菜", "五花肉、梅菜、酱油、糖、姜蒜", "按口味推荐"],
 ["红烧排骨", "家常菜", 3, "猪肉|咸鲜|炖煮", "猪小排、酱油、糖、姜、葱、料酒", "按口味推荐"],
 ["糖醋里脊", "江浙沪", 3, "猪肉|甜口|炸物", "猪里脊（切条）、淀粉、番茄酱、糖、醋", "按口味推荐"],
 ["蒜香牛肉粒", "家常菜", 3, "牛肉|蒜香|炒菜", "牛里脊（切粒）、蒜、黑胡椒、生抽、洋葱", "按口味推荐"],
-["酸汤牛肉", "贵州", 3, "牛肉|酸汤|酸辣|炒菜", "牛肉、红酸汤、木姜子、青椒、姜蒜", "按口味推荐"],
+["酸汤牛肉", "贵州", 3, "牛肉|酸汤|酸辣|炒菜", "牛肉、青椒、姜蒜、红酸汤底料包", "按口味推荐"],
 ["土豆烧牛肉", "家常菜", 3, "牛肉|土豆|炖煮", "牛腩/牛肋条、土豆、胡萝卜、姜、酱油", "按口味推荐"],
 ["香辣鸡丁", "川渝", 3, "鸡肉|麻辣|炒菜", "鸡腿肉（切丁）、干辣椒、花椒、姜蒜、料酒", "按口味推荐"],
 ["照烧鸡腿", "日料", 3, "鸡肉|甜口|炖煮", "鸡腿、照烧汁、酱油、味醂、姜", "按口味推荐"],
@@ -855,7 +865,7 @@ const SEED = [
 ["菌菇排骨汤", "家常菜", 3, "猪肉|菌菇|汤羹|清淡", "排骨、菌菇、姜、枸杞、盐", "按口味推荐"],
 ["孜然烤鸡翅", "西北", 3, "鸡肉|烧烤|咸鲜", "鸡翅中、孜然、辣椒面、蒜、油", "按口味推荐"],
 ["香辣炸鸡翅", "川渝", 3, "鸡肉|麻辣|炸物", "鸡翅中、裹粉、干辣椒、花椒、油", "按口味推荐"],
-["椒盐排骨", "家常菜", 3, "猪肉|炸物|咸鲜", "排骨、椒盐、淀粉、蒜、油", "按口味推荐"],
+["椒盐排骨", "家常菜", 3, "猪肉|炸物|咸鲜", "排骨、椒盐、淀粉、蒜、生抽、油", "1. 排骨焯水洗净，加生抽、蒜末、少许椒盐腌 20 分钟。\n2. 裹薄淀粉（或面包糠），表面喷油。\n3. 空气炸锅 200℃ 烤 15～18 分钟，中途翻面至金黄酥脆。\n4. 出锅再撒椒盐拌匀。"],
 ["绿豆沙", "粤菜/潮汕", 3, "甜口|甜品烘焙", "", "按口味推荐"],
 ["酸辣土豆丝", "川渝", 3, "土豆|酸辣|炒菜", "土豆、干辣椒、醋、蒜、花椒", "按口味推荐"],
 ["家常豆腐", "川渝", 3, "豆腐豆制品|咸鲜|炒菜", "豆腐、猪肉末、豆瓣酱、青蒜、生抽", "按口味推荐"],
@@ -882,7 +892,7 @@ const SUGGEST = [
 ["啫啫煲（黄鳝/鸡）", "粤菜/潮汕", "粤菜炒菜缺口，锅气重、咸鲜，避开甜口", "鸡肉|海鲜|咸鲜|炒菜", "黄鳝或鸡块、姜葱蒜、柱侯酱、料酒"],
 ["丝娃娃", "贵州", "酸辣凉拌蔬菜卷，适合想吃清爽酸口时", "蔬菜|酸辣|凉拌", "薄饼、萝卜丝、海带丝、酸萝卜、酸辣汁"],
 ["蒜蓉粉丝蒸龙虾/虾", "家常自做", "蒜蓉粉丝虾的升级版，同样蒜香蒸法", "虾蟹|蒸菜|咸鲜", "龙虾或大虾、粉丝、蒜蓉、蒸鱼豉油、葱"],
-["金汤酸菜鱼", "川渝", "酸菜鱼 + 金汤（黄灯笼椒）的酸辣升级，酸汤偏好正中", "鱼|泡菜发酵|酸汤|炖煮", "黑鱼片、酸菜、黄灯笼椒、金针菇、蛋清"],
+["金汤酸菜鱼", "川渝", "酸菜鱼 + 金汤（黄灯笼椒）的酸辣升级，酸汤偏好正中", "鱼|泡菜发酵|酸汤|炖煮", "黑鱼片、酸菜、金针菇、蛋清、金汤酸菜鱼底料包"],
 ["泡萝卜皮", "川渝", "泡萝卜的爽脆版本，佐粥下酒", "蔬菜|泡菜发酵|酸辣|凉拌", "白萝卜皮、泡椒、蒜、花椒、醋"],
 ["酸笋炒牛肉", "广西", "螺蛳粉酸笋元素与牛肉结合，酸辣下饭", "牛肉|泡菜发酵|酸辣|炒菜", "牛肉、酸笋、青椒、姜蒜、生抽"],
 ["软炸虾仁", "粤菜/潮汕", "虾仁轻裹粉炸，避开厚重甜酱", "虾蟹|炸物|咸鲜", "虾仁、蛋清、淀粉、盐、椒盐"],
@@ -961,7 +971,7 @@ const SUGGEST = [
 ["干锅花菜", "川渝", "干煸四季豆同系，花菜干香下饭", "蔬菜|麻辣|炒菜", "花菜、五花肉、干辣椒、蒜、生抽"],
 ["藤椒牛肉", "川渝", "藤椒鸡丁的牛肉版，清爽麻香", "牛肉|麻辣|炒菜", "牛肉、藤椒、青椒、姜蒜、生抽"],
 ["泡椒鸡丁", "川渝", "泡椒炒鸡杂的鸡丁版，酸辣下饭", "鸡肉|泡菜发酵|酸辣|炒菜", "鸡丁、泡椒、姜蒜、葱、醋"],
-["金汤肥牛", "川渝", "酸汤+肥牛，酸辣开胃", "牛肉|酸汤|酸辣|汤羹", "肥牛、金汤酸菜、南瓜、白胡椒"],
+["金汤肥牛", "川渝", "酸汤+肥牛，酸辣开胃", "牛肉|酸汤|酸辣|汤羹", "肥牛、金汤肥牛底料包"],
 ["蒜薹炒牛肉", "家常自做", "蒜薹炒肉的牛肉版，咸香锅气", "牛肉|咸鲜|炒菜", "牛肉、蒜薹、姜蒜、生抽、油"],
 ["孜然羊排", "西北", "烤羊肉串的升级版，孜然咸香", "羊肉|烧烤|咸鲜", "羊排、孜然、辣椒面、洋葱、油"],
 ["红柳烤肉", "新疆", "新疆烤肉代表，大块孜然羊肉", "羊肉|烧烤|咸鲜", "羊肉、红柳枝、孜然、辣椒面、盐"],
@@ -1076,6 +1086,7 @@ let bought=new Set();
 try{bought=new Set(JSON.parse(localStorage.getItem(BOUGHT_KEY)||"[]"))}catch(e){}
 function saveBought(){try{localStorage.setItem(BOUGHT_KEY,JSON.stringify([...bought]))}catch(e){};queueSync()}
 function clearBought(){bought.clear();try{localStorage.setItem(BOUGHT_KEY,"[]")}catch(e){};queueSync()}
+let ingDishMap=new Map(); // 配料 -> 本周用到它的菜名数组，renderWeekly 时重建
 let weather={season:currentSeason(),temp:null,city:"",source:"日期"};
 let weatherCache=null;
 const decorate=d=>({...d,seasons:seasonOf(d),heat:heatOf(d),oil:oilOf(d),cold:coldOf(d),meal:mealOf(d),kind:kindOf(d)});
@@ -1323,16 +1334,26 @@ function renderWeekly(){
     });
   });
   const counts=new Map(),readyCounts=new Map();
+  ingDishMap=new Map();
   chosen.forEach(d=>{
-    if(isReadyName(d.name)||WHOLE.has(d.name)){readyCounts.set(d.name,(readyCounts.get(d.name)||0)+1);return}
-    parseIng(d.ing).forEach(x=>counts.set(x,(counts.get(x)||0)+1));
+    if(isReadyName(d.name)||WHOLE.has(d.name)){
+      readyCounts.set(d.name,(readyCounts.get(d.name)||0)+1);
+      if(!ingDishMap.has(d.name))ingDishMap.set(d.name,[]);
+      const a=ingDishMap.get(d.name);if(!a.includes(d.name))a.push(d.name);
+      return;
+    }
+    parseIng(d.ing).forEach(x=>{
+      counts.set(x,(counts.get(x)||0)+1);
+      if(!ingDishMap.has(x))ingDishMap.set(x,[]);
+      const arr=ingDishMap.get(x);if(!arr.includes(d.name))arr.push(d.name);
+    });
   });
   const groups={"成品":[],"荤菜":[],"素菜":[],"主食":[],"调料":[]};
   readyCounts.forEach((c,name)=>groups["成品"].push({name,tons:Math.min(c,meals)}));
   counts.forEach((c,name)=>groups[ingGroup(name)].push({name,tons:Math.min(c,meals)}));
   document.getElementById("wkShop").innerHTML=Object.entries(groups).filter(([,v])=>v.length).map(([k,v])=>
     `<div class="wk-cat"><h4>${k}</h4><div class="wk-items">`+
-    v.sort((a,b)=>b.tons-a.tons||a.name.localeCompare(b.name,"zh")).map(x=>`<span class="wk-item ${bought.has(x.name)?"bought":""}"><i class="buy" data-ing="${esc(x.name)}" title="标记已买">${bought.has(x.name)?"✓":""}</i><b>${esc(x.name)}</b><i class="tons">${x.tons}顿</i></span>`).join("")+
+    v.sort((a,b)=>b.tons-a.tons||a.name.localeCompare(b.name,"zh")).map(x=>`<span class="wk-item ${bought.has(x.name)?"bought":""}"><i class="buy" data-ing="${esc(x.name)}" title="标记已买">${bought.has(x.name)?"✓":""}</i><b data-ing-dishes="${esc(x.name)}" title="查看用到该配料的菜">${esc(x.name)}</b><i class="tons">${x.tons}顿</i></span>`).join("")+
     `</div></div>`).join("")||`<div class="wk-empty">暂无采购项</div>`;
 }
 function setView(v){
@@ -1384,6 +1405,7 @@ function match(d){
 }
 
 function render(){
+  const _sy=window.scrollY;
   buildFilters();
   const data=all();
   const shown=data.filter(match);
@@ -1421,6 +1443,7 @@ function render(){
         `<div class="dish-head"><h3>${esc(d.name)}</h3><div class="metrics">${metrics}</div></div><div class="badges">${badges}</div>`+
         (ready?`<div class="ing"><em>采购：</em>成品直接买</div>`:`<div class="ing"><em>配料：</em>${esc(d.ing)}</div>`)+`</div>`;
     }).join("")+`</div>`).join(""):`<div class="panel empty">没有匹配的菜</div>`;
+  if(_sy>0&&document.documentElement.scrollHeight>innerHeight)scrollTo(0,_sy);
   const cs=currentSeason();
   const rec=data.map((d,i)=>({d,i,sc:seasonScore(d,cs)}))
     .filter(x=>x.sc>0&&x.d.status!==0)
@@ -1516,11 +1539,27 @@ document.getElementById("wkReset").onclick=()=>{
 };
 document.addEventListener("click",e=>{const b=e.target.closest("[data-wk-name]");if(b)toggleWeekly(b.dataset.wkName)});
 document.getElementById("wkShop").onclick=e=>{
+  const name=e.target.closest("b[data-ing-dishes]");
+  if(name){openIngDishesDialog(name.dataset.ingDishes);return}
   const b=e.target.closest(".buy");if(!b)return;
   const n=b.dataset.ing;if(!n)return;
   bought.has(n)?bought.delete(n):bought.add(n);
   saveBought();renderWeekly();
 };
+function openIngDishesDialog(ing){
+  const names=ingDishMap.get(ing)||[];
+  document.getElementById("ingDishesDlgTitle").textContent=ing;
+  document.getElementById("ingDishesDlgBody").innerHTML=
+    `<div class="hint">本周用到「${esc(ing)}」的菜 · ${names.length} 道</div>`+
+    names.map(n=>`<button class="dish-mini" data-dish-name="${esc(n)}">${esc(n)}</button>`).join("");
+  document.querySelectorAll("#ingDishesDlgBody .dish-mini").forEach(b=>b.onclick=()=>{
+    document.getElementById("ingDishesDialog").close();openDishDialog(b.dataset.dishName);
+  });
+  const dlg=document.getElementById("ingDishesDialog");
+  if(typeof dlg.showModal==="function")dlg.showModal();else dlg.setAttribute("open","");
+}
+document.getElementById("ingDishesDlgClose").onclick=()=>document.getElementById("ingDishesDialog").close();
+document.getElementById("ingDishesDialog").onclick=e=>{if(e.target.id==="ingDishesDialog")document.getElementById("ingDishesDialog").close()};
 function openDishDialog(name){
   const d=allForWeek().find(x=>x.name===name);if(!d)return;
   const st=d.status;
@@ -1585,7 +1624,7 @@ document.documentElement.classList.add('js-ready');
   function arm(){
     if(io)io.disconnect();
     const cards=[...document.querySelectorAll('.dish')];
-    if(reduce){cards.forEach(c=>c.classList.add('revealed'));return}
+    if(reduce||innerWidth<=700){cards.forEach(c=>c.classList.add('revealed'));return}
     io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('revealed');io.unobserve(e.target)}})},{rootMargin:'0px 0px -6% 0px',threshold:.04});
     cards.forEach(c=>io.observe(c));
   }
