@@ -522,7 +522,7 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
           <li>先全表查重：同名、近义、旧名（如改过名的）不要重复建条目，优先改名/升级已有条目。</li>
           <li>定地域与状态 → 定标签 → 写配料 → 判断是否 READY / PREP / WHOLE → 需要的话加「茼蒿」。</li>
           <li>候选菜加进 <code>SUGGEST</code>（五字段：菜名, 来源, 推荐理由, 标签, 配料），用户采纳后再进 SEED。</li>
-          <li>改完用 <code>node --check</code> 校验脚本、核对渲染与采购清单，再决定是否交付。</li>
+          <li>改完用 <code>node --check</code> 校验脚本；再用 JS 实际求值 SEED 检查无 <code>undefined</code> 元素（相邻两行之间漏逗号不会报语法错，会变成 <code>arr1[arr2]</code> 得到 undefined 行导致整页白屏）；并核对渲染与采购清单，再决定是否交付。</li>
         </ul>
         <h4>七、部署</h4>
         <ul>
@@ -878,7 +878,7 @@ const SEED = [
 ["酱肘子", "京津冀/鲁菜", 3, "猪肉|卤味|咸鲜", "肘子、酱油、糖、八角、姜葱", "按口味推荐"],
 ["珍珠丸子", "湖北", 3, "猪肉|米饭|蒸菜", "猪肉馅、糯米、马蹄、姜葱、生抽", "按口味推荐"],
 ["皮蛋瘦肉粥", "粤菜/潮汕", 2, "蛋|米饭|清淡|汤羹", "大米、皮蛋、瘦肉、姜丝、葱", "清淡暖胃"],
-["肉夹馍", "陕西", 2, "猪肉|面食粉类|咸鲜|主食小吃", "白吉馍、腊汁肉（五花肉）、青椒、卤汁", "腊汁肉夹馍，咸香酥嫩"]
+["肉夹馍", "陕西", 2, "猪肉|面食粉类|咸鲜|主食小吃", "白吉馍、腊汁肉（五花肉）、青椒、卤汁", "腊汁肉夹馍，咸香酥嫩"],
 ["德式脆皮肘子", "西餐欧陆", 3, "猪肉|咸鲜|炖煮|烧烤", "猪肘子、啤酒、盐、胡椒、香叶、大蒜、洋葱、茴香根、橙子、玉米淀粉", "1. 肘子洗净不焯水；锅先加啤酒（300ml/个）再加水没过肉，加盐、胡椒、香叶、大蒜、洋葱，沸腾炖 1 小时撇沫。\n2. 趁热取出（凉透明胶凝固烤不脆），猪皮扎眼排气、抹盐吸干；烤箱上下火 200℃ 烤 1 小时至金黄酥脆，未到位续烤。\n3. 啤酒汁：250ml 原汤＋250ml 啤酒浓缩至一半，加黑胡椒 2g，玉米淀粉 10g 水化开倒入熬至挂勺。\n4. 茴香根切丝（切断纤维防塞牙）配橙片、挤半个橙汁、少许盐拌匀解腻。\n5. 德国肘子偏咸，烤前抹盐可减量或改刷蜂蜜/白醋；无烤箱可用空气炸锅，降温缩时。"],
 ["罗宋汤", "江浙沪", 2, "牛肉|番茄|蔬菜|炖煮|汤羹", "牛肉、番茄、番茄酱、卷心菜、土豆、胡萝卜、洋葱、红肠、面粉、黄油、糖、盐", "1. 牛肉切块焯水，加洋葱、胡萝卜炒香，下番茄、番茄酱炒出红油，加水炖 40～60 分钟。\n2. 加土豆、卷心菜块炖 15～20 分钟至软烂。\n3. 黄油炒面粉成面浆，调入汤中搅匀增稠。\n4. 放红肠片，加盐、糖（约 1:2）、黑胡椒调味。"]
 
@@ -1095,14 +1095,15 @@ const decorate=d=>({...d,seasons:seasonOf(d),heat:heatOf(d),oil:oilOf(d),cold:co
 // 菜品派生结果缓存：custom/hidden 变化时才失效，筛选/切换不再重复 decorate 全部菜品
 let _dataCache=null,_weekCache=null,_filterSig="";
 function invalidateData(){_dataCache=null;_weekCache=null;_filterSig=""}
+const SEED_OK=d=>Array.isArray(d)&&d.length>=5&&typeof d[0]==="string";
 const all=()=>{if(_dataCache)return _dataCache;const seen=new Set();
-  return (_dataCache=SEED.map((d,i)=>({id:"s"+i,name:d[0],region:d[1],status:d[2],tags:d[3].split("|"),ing:d[4],note:d[5],seed:true}))
+  return (_dataCache=SEED.filter(SEED_OK).map((d,i)=>({id:"s"+i,name:d[0],region:d[1],status:d[2],tags:String(d[3]||"").split("|"),ing:d[4]||"",note:d[5]||"",seed:true}))
   .concat(custom.map((d,i)=>({...d,id:"c"+i,seed:false})))
   .filter(d=>!hidden.has(d.id))
   .filter(d=>{if(seen.has(d.name))return false;seen.add(d.name);return true})
   .map(decorate));};
 const allForWeek=()=>{if(_weekCache)return _weekCache;const seen=new Set();
-  return (_weekCache=SEED.map((d,i)=>({id:"s"+i,name:d[0],region:d[1],status:d[2],tags:d[3].split("|"),ing:d[4],note:d[5],seed:true}))
+  return (_weekCache=SEED.filter(SEED_OK).map((d,i)=>({id:"s"+i,name:d[0],region:d[1],status:d[2],tags:String(d[3]||"").split("|"),ing:d[4]||"",note:d[5]||"",seed:true}))
   .concat(custom.map((d,i)=>({...d,id:"c"+i,seed:false})))
   .filter(d=>{const k=d.name||"";if(!k||seen.has(k))return false;seen.add(k);return true})
   .map(decorate));};
