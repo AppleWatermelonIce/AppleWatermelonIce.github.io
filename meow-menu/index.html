@@ -495,6 +495,7 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
           <li>括号内说明在采购统计时会自动去掉（如「吊龙（牛肉）」只按「吊龙」计）。</li>
           <li>周食谱采购分类由 <code>ingGroup()</code> 判定，顺序：精确表 <code>ING_EXACT</code> → 肉类 <code>MEAT_ING</code> → 主食 <code>STAPLE_ING</code> → 调料 <code>SEASON_ING</code> → 其余素菜。</li>
           <li>新增配料若含调味字却属素菜/主食（如洋葱、蒜苗、蒜薹、青蒜、鸡油饭、醋饭），或含肉字却属素菜/调料（如牛肝菌、鸡枞、蟹味菇、蒸鱼豉油、鱼露），必须在 <code>ING_EXACT</code> 里精确登记，避免子串误判。</li>
+          <li><code>ingGroup()</code> 先查 <code>ING_EXACT</code>，再用「底料/锅底/汤底 → 调料」兜底；水、竹签、砂锅、荷叶、红柳枝、镬气、热油等非采购项由 <code>NOT_BUY</code> 从采购清单剔除。</li>
           <li>核对方式：把全表配料抽出来跑一遍 <code>ingGroup()</code>，重点看肉/海鲜有无漏进素菜、主食有无漏进素菜、蔬菜有无误进调料。</li>
         </ul>
         <h4>四、成品与整菜采购（三类，务必分清）</h4>
@@ -513,7 +514,8 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
           <li>每周食谱顿数按「荤菜道数」统计（素菜随便买、不拉高顿数）；采购清单里成品整菜按份、普通菜拆配料按顿。</li>
           <li>每周食谱里每道已选菜带「×」删除按钮，点它把菜从 <code>weekly</code> 移除，并同步主清单卡片的选中态；「一键重置」清空全部。</li>
           <li>本周菜定好后点「保存为上周」：把 <code>weekly</code> 整份存入 <code>lastWeek</code>（localStorage 键 <code>foodList_lastWeek</code>，只存最近一周、再次保存会覆盖），随后清空 <code>weekly</code> 开始选下周。</li>
-          <li>跨端同步：任一设备的配置改动自动写入同一个私密 gist，其它设备输入访问口令后自动拉取；同步令牌用访问口令加密保存，源码不含明文。</li>
+          <li>跨端同步：任一设备的配置改动自动写入同一个私密 gist，其它设备输入访问口令后自动拉取；同步令牌用访问口令加密保存，源码不含明文。推送前会先读云端，若云端更新时间晚于本机上次同步时间，先合并（并集）再推，避免旧页面整包覆盖。</li>
+          <li>周食谱备份：清空/覆盖周食谱前，当前已选会备份到 <code>foodList_weekly_bak</code>；列表为空时显示「恢复上次选菜」按钮。</li>
           <li>周食谱页顶部「上周吃过」列出上周菜名；其中本周又选的会加底色提示，方便换菜避免连续重复。主清单卡片对上周吃过的菜显示「上周吃过」灰标作避重参考。导出/导入含 <code>weekly</code> 与 <code>lastWeek</code>。</li>
           <li>候选栏三档态度：喜欢=加入美食清单、不感兴趣、不喜欢；点任一档后该菜从候选消失并写入对应存档，可从「管理候选」查看态度或恢复为候选。</li>
         </ul>
@@ -1096,6 +1098,8 @@ const LASTWEEK_KEY="foodList_lastWeek";
 let weekly=new Set();
 try{weekly=new Set(JSON.parse(localStorage.getItem(WEEK_KEY)||"[]"))}catch(e){}
 function saveWeekly(){try{localStorage.setItem(WEEK_KEY,JSON.stringify([...weekly]))}catch(e){};queueSync()}
+const WK_BAK_KEY="foodList_weekly_bak";
+function backupWeekly(){try{if(weekly.size)localStorage.setItem(WK_BAK_KEY,JSON.stringify({at:Date.now(),weekly:[...weekly]}))}catch(e){}}
 let lastWeek=new Set();
 try{lastWeek=new Set(JSON.parse(localStorage.getItem(LASTWEEK_KEY)||"[]"))}catch(e){}
 function saveLastWeek(){try{localStorage.setItem(LASTWEEK_KEY,JSON.stringify([...lastWeek]))}catch(e){};queueSync()}
@@ -1276,9 +1280,9 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;",
 function save(){if(!requireEdit())return;invalidateData();localStorage.setItem("foodList_custom",JSON.stringify(custom));localStorage.setItem("foodList_hidden",JSON.stringify([...hidden]));localStorage.setItem("foodList_addedSug",JSON.stringify([...addedSug]));localStorage.setItem("foodList_rejectedSug",JSON.stringify([...rejectedSug]));localStorage.setItem("foodList_dislikedSug",JSON.stringify([...dislikedSug]));queueSync()}
 
 const MEAT_TAG=new Set(["猪肉","牛肉","羊肉","鸡肉","鸭鹅","内脏","鱼","虾蟹","蟹","贝类","海鲜","水产"]);
-const MEAT_ING=/猪肉|五花|里脊|排骨|牛肉|牛腩|牛柳|牛舌|牛肚|牛骨|牛油|牛排|肥牛|和牛|牛腱|牛杂|羊肉|羊骨|羊排|羊腿|羔羊|鸡腿|鸡胸|鸡翅|鸡爪|鸡胗|鸡心|鸡肉|鸡蛋|土鸡|童子鸡|凤爪|鸡丁|鸡丝|鸡块|鸭血|鸭杂|鸭腿|烤鸭|烧鹅|鹅肝|鸭|鹅|鹌鹑蛋|皮蛋|蛋黄|蛋清|蛋液|煮蛋|煎蛋|鱼片|鱼头|鱼丸|武昌鱼|鲈鱼|黑鱼|石斑鱼|三文鱼|桂鱼|鲤鱼|鳕鱼|鳗鱼|鳝鱼|黄鳝|鱼|虾|蟹|蛤|贝|生蚝|花螺|鲍鱼|鱿鱼|章鱼|花甲|蛏子|螺蛳|薄壳|海鲜|海参|花胶|瑶柱|火腿|午餐肉|香肠|腊肠|腊肉|叉烧|肥肠|猪大肠|猪腰|猪肚|猪小排|猪小肠|猪手|猪脚|猪蹄|猪颈|猪梅|肘子|瘦肉|腊汁|脆哨|咸肉|血肠|肠衣|筒骨|毛肚|牛蛙|甲鱼/;
-const STAPLE_ING=/米饭|米线|面条|面皮|面粉|粉丝|拉面|烩面片|饺子皮|春卷皮|面包|吐司|贝果|可颂|年糕|糯米|淀粉|裹粉|面糊|刀削面|宽面|意面|河粉|米粉|拉条子|皮带面|竹升面|荞麦面|大米|红薯粉|薯粉|粉条|青稞粉|馍|小圆子/;
-const SEASON_ING=/油|盐|糖|酱油|生抽|老抽|醋|料酒|啤酒|姜|蒜|葱|辣椒|花椒|胡椒|豆瓣酱|豆豉|泡椒|芝麻酱|番茄酱|蚝油|蒸鱼豉油|鱼露|孜然|迷迭香|咖喱|蜂蜜|香料|十三香|椒盐|桂花|陈皮|冰糖|白醋|红油|藤椒|木姜子|柱侯酱|复制酱油|甜面酱|沙茶酱|味醂|照烧汁|面包糠|椰浆|牛奶|淡奶油|奶油/;
+const MEAT_ING=/猪肉|五花|里脊|排骨|牛肉|牛腩|牛柳|牛舌|牛肚|牛骨|牛油|牛排|肥牛|和牛|牛腱|牛杂|羊肉|羊骨|羊排|羊腿|羔羊|鸡腿|鸡胸|鸡翅|鸡爪|鸡胗|鸡心|鸡肉|鸡蛋|土鸡|童子鸡|凤爪|鸡丁|鸡丝|鸡块|鸭血|鸭杂|鸭腿|烤鸭|烧鹅|鹅肝|鸭|鹅|鹌鹑蛋|皮蛋|蛋黄|蛋清|蛋液|煮蛋|煎蛋|鱼片|鱼头|鱼丸|武昌鱼|鲈鱼|黑鱼|石斑鱼|三文鱼|桂鱼|鲤鱼|鳕鱼|鳗鱼|鳝鱼|黄鳝|鱼|虾|蟹|蛤|贝|生蚝|花螺|鲍鱼|鱿鱼|章鱼|花甲|蛏子|螺蛳|薄壳|海鲜|海参|花胶|瑶柱|火腿|午餐肉|香肠|腊肠|腊肉|叉烧|肥肠|猪大肠|猪腰|猪肚|猪小排|猪小肠|猪手|猪脚|猪蹄|猪颈|猪梅|肘子|瘦肉|腊汁|脆哨|咸肉|血肠|肠衣|筒骨|毛肚|牛蛙|甲鱼|猪下水|吊龙|胸口油|脑花|黄喉|牛百叶|千层肚|羊腩|羊蝎子|羊肚|羊肝|羊肠|羊杂|红肠|烤肠|鸡杂|整鸡|咸蛋|海蜇|带子|竹轮|肉片|肉丸|肉馅|肉丝|肉末|肉丁|肉块|肉饼|肉松|培根|蟹柳|鱼籽/;
+const STAPLE_ING=/米饭|米线|面条|面皮|面粉|粉丝|拉面|烩面片|饺子皮|春卷皮|面包|吐司|贝果|可颂|年糕|糯米|淀粉|裹粉|面糊|刀削面|宽面|意面|河粉|米粉|拉条子|皮带面|竹升面|荞麦面|大米|红薯粉|薯粉|粉条|青稞粉|馍|小圆子|油条|抄手皮|馄饨皮|薄饼|火烧|苕粉|宽粉|粽子|汤圆/;
+const SEASON_ING=/油|盐|糖|酱油|生抽|老抽|醋|料酒|啤酒|姜|蒜|葱|辣椒|花椒|胡椒|豆瓣酱|豆豉|泡椒|芝麻酱|番茄酱|蚝油|蒸鱼豉油|鱼露|孜然|迷迭香|咖喱|蜂蜜|香料|十三香|椒盐|桂花|陈皮|冰糖|白醋|红油|藤椒|木姜子|柱侯酱|复制酱油|甜面酱|沙茶酱|味醂|照烧汁|面包糠|椰浆|牛奶|淡奶油|奶油|高汤|骨汤|郫县豆瓣|剁椒|香叶|香茅|芥末|山葵|沙拉酱|包饭酱|腐乳|黄酒|白酒|青柠汁|酸辣汁|糟粕醋|红酸汤/;
 // 精确归类例外：含调味字但属素/主食、或含肉字但属素/调料的配料，优先按表归类，避免子串误判
 const ING_EXACT={"洋葱":"素菜","蒜苗":"素菜","蒜薹":"素菜","青蒜":"素菜","韭菜花":"素菜","糖蒜":"素菜",
   "牛肝菌":"素菜","鸡枞":"素菜","羊肚菌":"素菜","海鲜菇":"素菜","蟹味菇":"素菜",
@@ -1289,7 +1293,12 @@ const ING_EXACT={"洋葱":"素菜","蒜苗":"素菜","蒜薹":"素菜","青蒜":
   "寿喜汁":"调料","伍斯特酱":"调料","樱桃酱/樱桃汁":"调料","蜜汁":"调料","腌料":"调料","烟熏料":"调料",
   "烤料":"调料","酵母":"调料","抹茶粉":"调料","咖啡":"调料","可可粉":"调料","山椒粉":"调料",
   "芝士粉":"调料","芝士":"调料","盐焗粉":"调料","面包糠":"主食","手指饼干":"主食","蛋挞皮":"主食",
-  "蒸鱼豉油":"调料","鱼露":"调料"};
+  "蒸鱼豉油":"调料","鱼露":"调料",
+  "鸡":"荤菜","丸子":"荤菜","带子":"荤菜","竹轮":"荤菜","牛油":"调料","海蜇":"荤菜",
+  "郫县豆瓣":"调料","剁椒":"调料","香叶":"调料","香茅":"调料","芥末":"调料","山葵":"调料",
+  "沙拉酱":"调料","包饭酱":"调料","腐乳":"调料","黄酒":"调料","白酒":"调料","青柠汁":"调料","酸辣汁":"调料",
+  "糟粕醋":"调料","红酸汤":"调料","帕玛森":"调料","马斯卡彭":"调料","酸奶":"调料",
+  "高汤":"调料","鸡汤":"调料","鸡高汤":"调料","牛骨汤":"调料","牛骨清汤":"调料","羊骨汤":"调料","羊汤":"调料","鱼糊汤":"调料","大地鱼汤":"调料","昆布高汤":"调料"};
 function isMeatDish(d){return (d.tags||[]).some(t=>MEAT_TAG.has(t))||MEAT_ING.test(d.ing||"")}
 function parseIng(s){
   const out=[],push=x=>{x=String(x||"").replace(/[（(].*?[）)]/g,"").trim();if(x&&!out.includes(x))out.push(x)};
@@ -1305,11 +1314,14 @@ function parseIng(s){
 }
 function ingGroup(s){
   if(ING_EXACT[s])return ING_EXACT[s];
+  if(/底料|锅底|汤底/.test(s))return "调料";
   if(MEAT_ING.test(s))return "荤菜";
   if(STAPLE_ING.test(s))return "主食";
   if(SEASON_ING.test(s))return "调料";
   return "素菜";
 }
+// 非采购项：水/工具/签子等不进采购清单
+const NOT_BUY=new Set(["水","温水","冰水","热油","竹签","竹签食材","砂锅","红柳枝","荷叶","镬气"]);
 function toggleWeekly(name){
   if(!name)return;
   weekly.has(name)?weekly.delete(name):weekly.add(name);
@@ -1336,12 +1348,14 @@ function renderWeekly(){
     :wChip;
   document.getElementById("wkMenu").innerHTML=chosen.length
     ?chosen.map(d=>`<span class="wk-chip"><button class="wk-name" data-dish-name="${esc(d.name)}" title="查看卡片详情">${esc(d.name)}</button><button class="wk-del" data-del-name="${esc(d.name)}" title="从食谱移除" data-edit>×</button></span>`).join("")
-    :`<div class="wk-empty">还没有选菜</div>`;
+    :(()=>{let bak=[];try{bak=(JSON.parse(localStorage.getItem(WK_BAK_KEY)||"{}").weekly||[]).filter(n=>byName.has(n))}catch(e){}return bak.length?`<div class="wk-empty">还没有选菜 <button class="wk-restore" id="wkRestore">恢复上次选菜（${bak.length}道）</button></div>`:`<div class="wk-empty">还没有选菜</div>`})();
   const lastName=[...lastWeek];
   document.getElementById("wkLast").innerHTML=lastName.length
     ?`<div class="wk-last-head">上周吃过 ${lastName.length} 道（灰底是本周又选的，可换换）：</div>`+
       lastName.map(n=>`<button class="wk-last-chip ${weekly.has(n)?"dup":""}" data-dish-name="${esc(n)}" title="查看卡片详情">${esc(n)}</button>`).join("")
     :``;
+  const wkRestoreBtn=document.getElementById("wkRestore");
+  if(wkRestoreBtn)wkRestoreBtn.onclick=()=>{let bak=[];try{bak=JSON.parse(localStorage.getItem(WK_BAK_KEY)||"{}").weekly||[]}catch(e){}bak.forEach(n=>{if(byName.has(n))weekly.add(n)});saveWeekly();render();renderWeekly()};
   document.querySelectorAll(".wk-del").forEach(b=>b.onclick=()=>{
     if(!requireEdit())return;
     const name=b.dataset.delName;
@@ -1362,6 +1376,7 @@ function renderWeekly(){
       return;
     }
     parseIng(d.ing).forEach(x=>{
+      if(NOT_BUY.has(x))return;
       counts.set(x,(counts.get(x)||0)+1);
       if(!ingDishMap.has(x))ingDishMap.set(x,[]);
       const arr=ingDishMap.get(x);if(!arr.includes(d.name))arr.push(d.name);
@@ -1544,12 +1559,12 @@ document.getElementById("wkSave").onclick=()=>{
   if(!requireEdit())return;
   if(!weekly.size){alert("本周还没选菜，无法保存为上周");return}
   if(!confirm("把当前本周菜谱存为「上周」，并清空本周开始选下周？\n原来的上周记录会被覆盖。"))return;
-  lastWeek=new Set(weekly);saveLastWeek();
+  backupWeekly();lastWeek=new Set(weekly);saveLastWeek();
   weekly.clear();saveWeekly();clearBought();
   render();renderWeekly();
 };
 document.getElementById("wkReset").onclick=()=>{
-  weekly.clear();saveWeekly();clearBought();
+  backupWeekly();weekly.clear();saveWeekly();clearBought();
   document.querySelectorAll("[data-wk-name]").forEach(el=>{
     el.classList.remove("on");el.setAttribute("aria-pressed","false");
     if(el.classList.contains("wk-add"))el.textContent="+";
@@ -1790,6 +1805,7 @@ function applySyncData(d){
     if(Array.isArray(d.addedSug))addedSug=new Set(d.addedSug);
     if(Array.isArray(d.rejectedSug))rejectedSug=new Set(d.rejectedSug);
     if(Array.isArray(d.dislikedSug))dislikedSug=new Set(d.dislikedSug);
+    if(Array.isArray(d.weekly)&&!d.weekly.length&&weekly.size)backupWeekly();
     if(Array.isArray(d.weekly))weekly=new Set(d.weekly);
     if(Array.isArray(d.lastWeek))lastWeek=new Set(d.lastWeek);
     if(Array.isArray(d.bought))bought=new Set(d.bought);
@@ -1832,14 +1848,37 @@ function startSyncPoll(){
     if(!document.hidden&&syncReady&&!syncBusy&&!syncTimer)syncPull(true).catch(()=>{});
   });
 }
+function mergeSyncData(d){
+  if(!d||typeof d!=="object")return;
+  const union=(set,arr)=>{if(Array.isArray(arr))arr.forEach(x=>set.add(x))};
+  if(Array.isArray(d.custom)){const names=new Set(custom.map(x=>x&&x.name));d.custom.forEach(x=>{if(x&&x.name&&!names.has(x.name)){custom.push(x);names.add(x.name)}})}
+  union(hidden,d.hidden);union(addedSug,d.addedSug);union(rejectedSug,d.rejectedSug);union(dislikedSug,d.dislikedSug);
+  union(weekly,d.weekly);union(bought,d.bought);
+  if(Array.isArray(d.lastWeek)&&d.lastWeek.length)lastWeek=new Set(d.lastWeek);
+}
 async function syncPush(){
   if(!syncToken||syncBusy)return;
   syncBusy=true;setSyncState("loading");
   const at=Date.now();
-  try{localStorage.setItem(SYNC_AT_KEY,String(at))}catch(e){}
   try{
+    // 推送前先看云端：若云端已被其它设备更新，先合并（并集）再推，避免旧页面整包覆盖
+    try{
+      const g=await fetch("https://api.github.com/gists/"+SYNC_GIST,{headers:{Authorization:"Bearer "+syncToken,Accept:"application/vnd.github+json"}});
+      if(g.ok){
+        const info=await g.json();
+        const f=info.files&&info.files[SYNC_FILE];
+        if(f&&f.content){
+          let rp=null;try{rp=JSON.parse(f.content)}catch(e){}
+          const last=Number(localStorage.getItem(SYNC_AT_KEY)||0);
+          if(rp&&rp.data&&Number(rp.at||0)>last){
+            mergeSyncData(rp.data);invalidateData();persistAll();render();renderSuggest();renderWeekly();
+          }
+        }
+      }
+    }catch(e){}
     const r=await fetch("https://api.github.com/gists/"+SYNC_GIST,{method:"PATCH",headers:{Authorization:"Bearer "+syncToken,Accept:"application/vnd.github+json","Content-Type":"application/json"},body:JSON.stringify({files:{[SYNC_FILE]:{content:JSON.stringify({at:at,app:"meow-menu",data:syncData()})}}})});
     if(!r.ok)throw new Error("gist write "+r.status);
+    try{localStorage.setItem(SYNC_AT_KEY,String(at))}catch(e){}
     setSyncState("ok");
   }catch(e){setSyncState("fail")}
   finally{syncBusy=false}
