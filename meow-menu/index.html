@@ -207,7 +207,7 @@ button.primary:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(226,
   background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(255,253,250,.85));
   border:1px solid rgba(255,255,255,.6);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 6px 20px rgba(92,75,83,.06)}
-.panel.rec{background:rgba(255,244,248,.84);max-width:520px;margin-left:auto;margin-top:var(--s3)}
+.panel.rec{background:rgba(255,244,248,.84)}
 .rec .rline{display:flex;gap:var(--s1);flex-wrap:wrap;margin-top:var(--s1)}
 .rec .rline span{background:#fff;border:0.5px solid var(--line);border-radius:20px;padding:0 var(--s1);font-size:var(--xs)}
 .sug .item{border-bottom:0.5px solid var(--line);padding:var(--s2) 0;display:flex;gap:var(--s2);align-items:flex-start}
@@ -340,7 +340,6 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
   .rail-toggle{display:inline-block;transition:transform .2s;font-size:var(--md)}
   .rail.collapsed .rail-toggle{transform:rotate(-90deg)}
   .rail.collapsed .row,.rail.collapsed .filters,.rail.collapsed .stats{display:none}
-  .panel.rec{max-width:none;margin-left:0}
   .group{flex-direction:column;align-items:flex-start;gap:4px}
   .stats{gap:4px var(--s2)}
 }
@@ -2060,7 +2059,10 @@ document.getElementById("syncBtn").onclick=async()=>{
     if(!rec||!list)return "缺少当季推荐或列表容器";
     if(!(rec.compareDocumentPosition(list)&Node.DOCUMENT_POSITION_FOLLOWING))return "当季推荐被挤到列表之后";
     const n=rec.querySelectorAll(".wk-pick").length;
-    return n>0?null:"当季推荐无菜品";
+    if(!n)return "当季推荐无菜品";
+    const rr=rec.getBoundingClientRect(),lr=list.getBoundingClientRect();
+    if(Math.abs(rr.left-lr.left)>2||rr.width<lr.width*0.95)return "当季推荐未与列表通栏对齐";
+    return null;
   };
   const checkHotpot=()=>{
     const bad=[];
