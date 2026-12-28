@@ -524,12 +524,12 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
           <li>先全表查重：同名、近义、旧名（如改过名的）不要重复建条目，优先改名/升级已有条目。</li>
           <li>定地域与状态 → 定标签 → 写配料 → 判断是否 READY / PREP / WHOLE → 需要的话加「茼蒿」。</li>
           <li>候选菜加进 <code>SUGGEST</code>（五字段：菜名, 来源, 推荐理由, 标签, 配料），用户采纳后再进 SEED。</li>
-          <li>改完用 <code>node --check</code> 校验脚本；再用 JS 实际求值 SEED 检查无 <code>undefined</code> 元素（相邻两行之间漏逗号不会报语法错，会变成 <code>arr1[arr2]</code> 得到 undefined 行导致整页白屏）；并核对渲染与采购清单，再决定是否交付。</li>
+          <li><strong>发布前自检门禁（强制）</strong>：改完先跑 <code>node 发布前自检.js</code>，全 PASS 才允许交付/推送；本地或线上页面加 <code>?gate=1</code> 可在右上角直接查看 <code>window.releaseGate()</code> 结果。门禁覆盖脚本编译、SEED/SUGGEST 逐行求值（漏逗号白屏）、菜名唯一、标签与态度词表、易错配料分类断言、防回归保护代码、桌面/手机渲染与 0 JS 异常；任一 FAIL 即退出码 1。</li>
         </ul>
         <h4>七、部署</h4>
         <ul>
           <li>改完默认只留在本地，用户明确说「推送云端」才部署。</li>
-          <li>部署用 <code>deploy_menu.py</code>，线上地址 applewatermelonice.github.io/meow-menu/，仓库 AppleWatermelonIce/AppleWatermelonIce.github.io，路径 meow-menu/index.html；部署后比对本地与远端 SHA。</li>
+          <li>部署流程：改完 → <code>node 发布前自检.js</code> PASS → 推送 <code>meow-menu/index.html</code> → <code>node 发布前自检.js --online</code> PASS（含线上 Pages SHA 与本地一致）。线上地址 applewatermelonice.github.io/meow-menu/，仓库 AppleWatermelonIce/AppleWatermelonIce.github.io。</li>
         </ul>
       </div>
     </details>
@@ -966,7 +966,7 @@ const SUGGEST = [
 ["凉拌黄瓜", "家常菜", "凉拌毛豆同系，最清爽的开胃凉菜", "蔬菜|咸鲜|凉拌", "黄瓜、蒜、醋、生抽、香油"],
 ["凉拌木耳", "家常菜", "凉拌海带丝同系，爽脆酸香", "蔬菜|酸辣|凉拌", "木耳、蒜、香醋、生抽、辣椒油"],
 ["凉拌秋葵", "家常菜", "凉拌菜扩展，黏滑清爽", "蔬菜|咸鲜|凉拌", "秋葵、蒜、生抽、香油"],
-["芥末虾球", "日料", "芥末章鱼的芥末味转到虾球", "虾蟹|芥末|凉拌", "虾、芥末、沙拉酱、柠檬"],
+["芥末虾球", "日料", "芥末章鱼的芥末味转到虾球", "虾蟹|咸鲜|凉拌", "虾、芥末、沙拉酱、柠檬"],
 ["白灼虾", "粤菜/潮汕", "捞汁小海鲜之外的清淡鲜虾做法", "虾蟹|清淡|蒸菜", "虾、姜葱、料酒、生抽"],
 ["葱油蛏子", "江浙沪", "生蚝花螺之外的贝类，葱油咸鲜", "贝类|咸鲜|凉拌", "蛏子、葱、生抽、热油、姜"],
 ["三文鱼刺身", "日料", "芥末章鱼同系生鲜冷食，芥末酱油", "海鲜|生鲜冷食|清淡", "三文鱼、芥末、酱油、姜"],
@@ -990,8 +990,8 @@ const SUGGEST = [
 ["牛肉粥", "粤菜/潮汕", "牛肉+粥品，清淡快手", "牛肉|米饭|清淡|汤羹", "大米、牛肉、姜丝、葱、生抽"],
 ["拔丝地瓜", "东北", "甜口+炸物，挂糖拉丝", "甜口|炸物", "红薯、糖、油"],
 ["怪味胡豆", "川渝", "甜口+麻辣小吃，怪味复合", "甜口|麻辣|主食小吃", "蚕豆、糖、辣椒面、花椒、盐"],
-["狼牙土豆", "川渝", "土豆小吃，麻辣酸香街边味", "土豆|麻辣|小吃", "土豆、辣椒面、花椒、醋、葱"],
-["锅巴土豆", "川渝", "外脆里糯，狼牙土豆的干香版", "土豆|麻辣|小吃", "土豆、辣椒面、折耳根、葱、醋"],
+["狼牙土豆", "川渝", "土豆小吃，麻辣酸香街边味", "土豆|麻辣|主食小吃", "土豆、辣椒面、花椒、醋、葱"],
+["锅巴土豆", "川渝", "外脆里糯，狼牙土豆的干香版", "土豆|麻辣|主食小吃", "土豆、辣椒面、折耳根、葱、醋"],
 ["炕土豆", "湖北", "土家炕洋芋，咸香微辣", "土豆|咸鲜|炒菜", "小土豆、辣椒面、蒜、葱、油"],
 ["土豆泥", "西餐欧陆", "绵密清淡，奶油土豆泥", "土豆|清淡|炖煮", "土豆、奶油、牛奶、黄油、盐"],
 ["土豆炖排骨", "家常自做", "土豆+排骨炖煮，咸香软烂", "猪肉|土豆|炖煮", "排骨、土豆、胡萝卜、姜、酱油"],
@@ -1014,18 +1014,18 @@ const SUGGEST = [
 ["芹菜肉丝", "家常菜", "芹菜脆嫩配肉丝", "猪肉|蔬菜|炒菜|咸鲜", "猪肉丝、芹菜、姜蒜、生抽、油"],
 ["韭黄肉丝", "家常菜", "韭黄滑炒肉丝", "猪肉|蔬菜|炒菜|咸鲜", "猪肉丝、韭黄、姜丝、生抽、油"],
 ["土豆肉丝", "家常菜", "土豆丝配肉丝同炒", "猪肉|土豆|炒菜|咸鲜", "猪肉丝、土豆、青椒、姜蒜、生抽"],
-["榨菜肉丝", "川渝", "榨菜肉丝，咸香下饭", "猪肉|腌菜|炒菜|咸鲜", "猪肉丝、榨菜、青蒜、生抽、油"],
-["酸菜肉丝", "川渝", "酸菜肉丝，酸辣开胃", "猪肉|腌菜|酸辣|炒菜", "猪肉丝、酸菜、泡椒、姜蒜、花椒"],
+["榨菜肉丝", "川渝", "榨菜肉丝，咸香下饭", "猪肉|泡菜发酵|炒菜|咸鲜", "猪肉丝、榨菜、青蒜、生抽、油"],
+["酸菜肉丝", "川渝", "酸菜肉丝，酸辣开胃", "猪肉|泡菜发酵|酸辣|炒菜", "猪肉丝、酸菜、泡椒、姜蒜、花椒"],
 ["肉丝炒面", "家常菜", "肉丝配面条快炒", "猪肉|面食粉类|炒菜|咸鲜", "猪肉丝、面条、青菜、生抽、老抽"],
 ["肉丝拌面", "家常菜", "肉丝酱拌面条", "猪肉|面食粉类|凉拌|咸鲜", "猪肉丝、面条、黄瓜、芝麻酱、生抽"],
 ["肉丝汤面", "家常菜", "肉丝清汤面", "猪肉|面食粉类|汤羹|清淡", "猪肉丝、面条、青菜、姜丝、高汤"],
-["肉末茄子", "家常菜", "肉末烧茄子，软糯入味", "猪肉|蔬菜|烧菜|咸鲜", "猪肉末、茄子、姜蒜、豆瓣酱、生抽"],
-["肉末豆腐", "家常菜", "肉末烧嫩豆腐", "猪肉|豆腐豆制品|烧菜|咸鲜", "猪肉末、嫩豆腐、葱姜、生抽、油"],
+["肉末茄子", "家常菜", "肉末烧茄子，软糯入味", "猪肉|蔬菜|炖煮|咸鲜", "猪肉末、茄子、姜蒜、豆瓣酱、生抽"],
+["肉末豆腐", "家常菜", "肉末烧嫩豆腐", "猪肉|豆腐豆制品|炖煮|咸鲜", "猪肉末、嫩豆腐、葱姜、生抽、油"],
 ["肉末豆角", "家常菜", "肉末煸豆角", "猪肉|蔬菜|炒菜|咸鲜", "猪肉末、豆角、姜蒜、生抽、油"],
-["肉末粉丝", "家常菜", "肉末烧粉丝，吸汁入味", "猪肉|粉丝|烧菜|咸鲜", "猪肉末、粉丝、姜蒜、生抽、老抽"],
-["蚂蚁上树", "川渝", "肉末炒粉丝，麻辣香浓", "猪肉|粉丝|麻辣|炒菜", "猪肉末、粉丝、豆瓣酱、姜蒜、花椒、葱"],
+["肉末粉丝", "家常菜", "肉末烧粉丝，吸汁入味", "猪肉|面食粉类|炖煮|咸鲜", "猪肉末、粉丝、姜蒜、生抽、老抽"],
+["蚂蚁上树", "川渝", "肉末炒粉丝，麻辣香浓", "猪肉|面食粉类|麻辣|炒菜", "猪肉末、粉丝、豆瓣酱、姜蒜、花椒、葱"],
 ["肉末蒸蛋", "家常菜", "肉末蒸鸡蛋羹", "猪肉|蛋|蒸菜|清淡", "猪肉末、鸡蛋、温水、生抽、葱"],
-["肉末烧豆腐", "家常菜", "肉末红烧豆腐", "猪肉|豆腐豆制品|烧菜|咸鲜", "猪肉末、豆腐、豆瓣酱、姜蒜、生抽"],
+["肉末烧豆腐", "家常菜", "肉末红烧豆腐", "猪肉|豆腐豆制品|炖煮|咸鲜", "猪肉末、豆腐、豆瓣酱、姜蒜、生抽"],
 ["肉末炒玉米", "家常菜", "肉末清炒玉米粒", "猪肉|蔬菜|炒菜|咸鲜", "猪肉末、玉米、青椒、姜蒜、生抽"],
 ["肉末粥", "粤菜/潮汕", "肉末煲粥，绵滑暖胃", "猪肉|米饭|汤羹|清淡", "猪肉末、大米、姜丝、葱、生抽"],
 ["蒜薹肉末", "家常菜", "蒜薹炒肉末，脆嫩咸香", "猪肉|蔬菜|炒菜|咸鲜", "猪肉末、蒜薹、姜蒜、生抽、油"],
@@ -1994,5 +1994,96 @@ document.getElementById("syncBtn").onclick=async()=>{
   })();
 })();
 </script>
+<script>
+// ===== 发布前自检门禁 releaseGate（覆盖历史故障，不依赖口令解锁）=====
+(()=>{
+  const ING_ASSERT=[
+    ["荤菜",["胸口油","吊龙","肉片","肉丸","脑花","黄喉","牛百叶","千层肚","羊腩","红肠","猪下水","鸡","咸蛋","培根","蟹柳"]],
+    ["调料",["牛油火锅底料","番茄火锅底料","红酸汤底料包","糟粕醋","郫县豆瓣","剁椒","香叶","牛骨汤","高汤","牛油"]],
+    ["主食",["苕粉","油条","抄手皮","馄饨皮","薄饼","火烧"]],
+    ["素菜",["洋葱","娃娃菜","土豆片","莴笋","玉米"]]
+  ];
+  const SHIELD_SYMS=["SEED_OK","NOT_BUY","backupWeekly","mergeSyncData","syncPush"];
+  const HOTPOT_EXEMPT=new Set(["重庆牛油火锅"]);
+  const VALID_TAGS=new Set([...FOOD,...TASTE,...METHOD]);
+  const VALID_STATUS=new Set([0,1,2,3]);
+
+  const checkRows=(arr,len,label)=>{
+    if(!Array.isArray(arr)||!arr.length)return label+" 为空";
+    const err=[];
+    for(let i=0;i<arr.length;i++){
+      if(!(i in arr)){err.push("hole@"+i);continue}
+      const r=arr[i];
+      if(!Array.isArray(r)||r.length<len||typeof r[0]!=="string"||!r[0].trim())err.push("坏行@"+i+":"+String(r&&r[0]));
+    }
+    return err.length?label+" "+err.slice(0,6).join(",")+(err.length>6?"…":""):null;
+  };
+  const checkUnique=()=>{
+    const bad=[];const s=new Set();const g=new Set();
+    for(const r of SEED){if(!r||!r[0])continue;if(s.has(r[0]))bad.push("SEED重:"+r[0]);s.add(r[0])}
+    for(const r of SUGGEST){if(!r||!r[0])continue;if(g.has(r[0]))bad.push("SUGGEST重:"+r[0]);if(s.has(r[0]))bad.push("跨表重:"+r[0]);g.add(r[0])}
+    return bad;
+  };
+  const checkTags=()=>{
+    const bad=[];
+    SEED.forEach((r,i)=>{
+      if(!VALID_STATUS.has(r[2]))bad.push("SEED状态@"+i+":"+r[0]);
+      String(r[3]||"").split("|").forEach(t=>{if(!VALID_TAGS.has(t))bad.push("SEED标签:"+r[0]+"/"+t)});
+    });
+    SUGGEST.forEach((r,i)=>String(r[3]||"").split("|").forEach(t=>{if(!VALID_TAGS.has(t))bad.push("SUGGEST标签:"+r[0]+"/"+t)}));
+    return bad;
+  };
+  const checkIng=()=>{
+    const bad=[];
+    for(const [want,items] of ING_ASSERT)for(const x of items){
+      const got=typeof ingGroup==="function"?ingGroup(x):"无ingGroup";
+      if(got!==want)bad.push(x+":期望"+want+"实得"+got);
+    }
+    return bad;
+  };
+  const checkShield=()=>{
+    const miss=SHIELD_SYMS.filter(k=>typeof window[k]==="undefined"&&typeof eval(k)==="undefined");
+    if(WK_BAK_KEY!=="foodList_weekly_bak")miss.push("WK_BAK_KEY");
+    if(!String(syncPush).includes("mergeSyncData"))miss.push("syncPush未先合并");
+    if(!String(backupWeekly).includes("WK_BAK_KEY"))miss.push("backupWeekly未写备份");
+    if(!String(ingGroup).includes("底料|锅底|汤底"))miss.push("底料前置规则");
+    return miss;
+  };
+  const checkRender=()=>{
+    const cards=document.querySelectorAll("#list .dish").length;
+    const chips=document.querySelectorAll(".chip").length;
+    return cards>0&&chips>0?null:"渲染异常:卡片"+cards+"/筛选"+chips;
+  };
+  const checkHotpot=()=>{
+    const bad=[];
+    for(const r of SEED)if(String(r[3]||"").split("|").includes("火锅")&&!HOTPOT_EXEMPT.has(r[0])&&!String(r[4]||"").includes("茼蒿"))bad.push(r[0]);
+    return bad;
+  };
+  const gateCheck=()=>{
+    const items=[];
+    const add=(id,name,err,warn)=>items.push({id,name,ok:!err,detail:err||"OK",warn:!!warn});
+    const e1=checkRows(SEED,6,"SEED");add("G01","SEED 逐行求值完整",e1);
+    const e2=checkRows(SUGGEST,5,"SUGGEST");add("G02","SUGGEST 逐行求值完整",e2);
+    const dup=checkUnique();add("G03","菜名唯一（含跨表）",dup.length?dup.slice(0,6).join(","):null);
+    const tg=checkTags();add("G04","标签与态度在词表内",tg.length?tg.slice(0,6).join(","):null);
+    const ig=checkIng();add("G05","易错配料分类断言",ig.length?ig.slice(0,6).join(","):null);
+    const sh=checkShield();add("G06","防回归保护代码",sh.length?sh.join(","):null);
+    const rd=checkRender();add("G07","页面渲染正常",rd);
+    const hp=checkHotpot();add("W01","火锅茼蒿口径（牛油锅豁免）",hp.length?("缺茼蒿:"+hp.join(",")):null,true);
+    return {pass:items.filter(x=>!x.warn).every(x=>x.ok),items};
+  };
+  window.releaseGate=gateCheck;
+  if(/[?&]gate=1/.test(location.search)){
+    const r=gateCheck();
+    const box=document.createElement("div");
+    box.id="releaseGatePanel";
+    box.style.cssText="position:fixed;right:12px;top:12px;z-index:99999;max-width:420px;padding:12px 14px;border-radius:10px;background:#fffbe9;border:2px solid "+(r.pass?"#3a9d5d":"#d9534f")+";box-shadow:0 6px 24px rgba(0,0,0,.25);font:12px/1.6 monospace;color:#222";
+    box.innerHTML="<b>发布前自检门禁 "+(r.pass?"PASS":"FAIL")+"</b><br>"+r.items.map(x=>"<span style='color:"+(x.ok?(x.warn?"#b8860b":"#2d8a4e"):"#c9302c")+"'>"+(x.ok?(x.warn?"WARN":"PASS"):"FAIL")+"</span> "+x.id+" "+x.name+" — "+x.detail).join("<br>");
+    document.body.appendChild(box);
+    console[r.pass?"log":"error"]("[releaseGate]",JSON.stringify(r,null,2));
+  }
+})();
+</script>
+
 </body>
 </html>
