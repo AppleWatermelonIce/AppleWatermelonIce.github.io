@@ -428,9 +428,10 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
       </form>
     </div>
 
+    <div class="panel rec" id="seasonRec"></div>
+
     <main id="list"></main>
     <details class="excluded"><summary>已排除记录</summary><div id="excludedList"></div></details>
-    <div class="panel rec" id="seasonRec"></div>
 
     <div class="panel sug" id="suggestBox">
       <details>
@@ -2054,6 +2055,13 @@ document.getElementById("syncBtn").onclick=async()=>{
     const chips=document.querySelectorAll(".chip").length;
     return cards>0&&chips>0?null:"渲染异常:卡片"+cards+"/筛选"+chips;
   };
+  const checkSeason=()=>{
+    const rec=document.getElementById("seasonRec"),list=document.getElementById("list");
+    if(!rec||!list)return "缺少当季推荐或列表容器";
+    if(!(rec.compareDocumentPosition(list)&Node.DOCUMENT_POSITION_FOLLOWING))return "当季推荐被挤到列表之后";
+    const n=rec.querySelectorAll(".wk-pick").length;
+    return n>0?null:"当季推荐无菜品";
+  };
   const checkHotpot=()=>{
     const bad=[];
     for(const r of SEED)if(String(r[3]||"").split("|").includes("火锅")&&!HOTPOT_EXEMPT.has(r[0])&&!String(r[4]||"").includes("茼蒿"))bad.push(r[0]);
@@ -2069,6 +2077,7 @@ document.getElementById("syncBtn").onclick=async()=>{
     const ig=checkIng();add("G05","易错配料分类断言",ig.length?ig.slice(0,6).join(","):null);
     const sh=checkShield();add("G06","防回归保护代码",sh.length?sh.join(","):null);
     const rd=checkRender();add("G07","页面渲染正常",rd);
+    const sn=checkSeason();add("G08","首页当季推荐置顶且完整",sn);
     const hp=checkHotpot();add("W01","火锅茼蒿口径（牛油锅豁免）",hp.length?("缺茼蒿:"+hp.join(",")):null,true);
     return {pass:items.filter(x=>!x.warn).every(x=>x.ok),items};
   };
