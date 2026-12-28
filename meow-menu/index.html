@@ -437,11 +437,9 @@ html{overflow-anchor:none}
 .tea-modal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:20px}
 .tea-modal[hidden]{display:none}
 .tea-modal .modal-mask{position:absolute;inset:0;background:rgba(30,52,36,.42)}
-.tea-modal .modal-box{position:relative;background:linear-gradient(135deg,rgba(238,246,234,.88),rgba(247,251,244,.82));border:1px solid rgba(63,107,72,.26);border-radius:16px;backdrop-filter:blur(8px);max-width:1060px;width:100%;max-height:86vh;display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(33,64,42,.22)}
-.tea-modal .modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 20px;border-bottom:1px solid #cfe0cb}
-.tea-modal .modal-head h3{margin:0;font-size:var(--md);color:#21402a}
-.tea-modal .modal-head button{border:1px solid #cfe0cb;background:#f8fbf5;color:#21402a;border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:18px;line-height:1}
-.tea-modal .modal-body{padding:16px 20px;overflow-y:auto}
+.tea-modal .modal-box{position:relative;width:min(310px,100%);max-height:86vh;overflow-y:auto}
+.tea-modal .modal-body{padding:0}
+.tea-modal .modal-body .tea-grid{display:block}
 .tea-card h4{margin:0 0 6px;font-size:var(--sm);display:flex;justify-content:space-between;align-items:center;gap:6px;color:#21402a}
 .tea-card .tea-coffee{font-size:var(--xs);color:#2f5839;margin-left:5px;font-weight:400;white-space:nowrap}
 .tea-card .tea-badge{font-size:var(--xs);background:rgba(238,243,234,.8);color:#2f5839;border-radius:20px;padding:2px 8px}
@@ -935,7 +933,7 @@ const SEED = [
 ["抹茶蛋糕（布歌东京）", "日料", 2, "蛋|甜口|甜品烘焙", "抹茶粉、淡奶油、鸡蛋、面粉、糖", "品牌官方名布歌东京（Mvuke Tokyo），日式甜品，招牌抹茶千层/慕斯"],
 ["瑞士卷（盒马 / Ole'）", "西餐欧陆", 2, "蛋|甜口|甜品烘焙", "鸡蛋、面粉、淡奶油、糖、牛奶", "标准名瑞士卷（Swiss roll）；盒马、Ole' 为购买渠道"],
 ["白玉卷（Ole'）", "日料", 2, "甜口|甜品烘焙", "白玉粉/糯米皮、淡奶油、水果或豆沙馅", "标准名白玉卷（白玉粉/糯米皮），Ole' 为购买渠道"],
-["紫菜炒饭", "家常菜", 2, "米饭|海鲜|咸鲜|炒菜", "米饭、紫菜、海苔、鸡蛋、午餐肉、熟芝麻、葱花", "👩‍🍳 做法：\n1️⃣ 小火焙香紫菜 平底锅不用放油，放入紫菜小火慢慢烘烤，烤到紫菜变脆、香味出来即可。\n2️⃣ 紫菜加熟芝麻捏碎 把焙香的紫菜放进袋子里，加入熟芝麻，用手捏碎备用。\n3️⃣ 鸡蛋炒散 锅中放少许油，倒入鸡蛋液炒至凝固，炒成小块后盛出备用。\n4️⃣ 煎香午餐肉 锅里再放一点油，加入午餐肉丁，小火煎到表面微焦，焦香味出来会更好吃。\n5️⃣ 倒入米饭 加入米饭，用锅铲压散，大火不断翻炒，把米饭炒到粒粒分明。\n6️⃣ 倒回鸡蛋调味 加入炒好的鸡蛋，再根据自己的口味加入适量生抽、蚝油调味，翻炒均匀。\n7️⃣ 加入紫菜芝麻 最后加入捏碎的紫菜芝麻和葱花。\n8️⃣ 大火快速翻炒均匀就可以出锅啦！\n✨ 小技巧：\n紫菜一定要先小火焙香，这一步真的很关键，焙过以后香味会浓很多。\n午餐肉稍微煎焦一点，吃起来外面焦香、里面嫩，和炒饭特别搭。\n炒饭尽量用隔夜饭或者提前晾凉的米饭，更容易炒散，也更容易做到粒粒分明。\n紫菜和芝麻最后再放，稍微翻炒几下就可以，这样香味会更足。\n这一碗真的属于看起来简单，吃一口就停不下来的类型！\n午餐肉焦焦香香，鸡蛋嫩嫩的，海苔碎裹在每一粒米饭上，偶尔还能吃到芝麻的香气，直接空盘～\n不知道剩米饭怎么吃的，赶紧收藏起来试试！"],
+["紫菜炒饭", "家常菜", 2, "米饭|海鲜|咸鲜|炒菜", "米饭、紫菜、鸡蛋、葱花、生抽、油", "1. 紫菜剪碎泡软沥干，鸡蛋打散炒熟盛出。\n2. 余油下隔夜米饭炒散，加生抽调味。\n3. 加紫菜炒匀，倒回鸡蛋，撒葱花翻匀起锅。"],
 ["老妈蹄花", "川渝", 2, "猪肉|汤羹|炖煮|清淡", "猪蹄、芸豆、姜、葱、料酒、盐、花椒", "1. 猪蹄切块焯水洗净；芸豆提前泡 2 小时。\n2. 加姜葱、料酒、花椒，大火烧开转小火炖 1 小时。\n3. 下芸豆再炖 40～60 分钟至蹄软豆烂。\n4. 加盐调味，撒葱花。"],
 ["芥末章鱼", "日料", 2, "海鲜|生鲜冷食|麻辣", "章鱼、芥末、酱油", ""],
 ["纳豆", "日料", 0, "豆腐豆制品|泡菜发酵|凉拌", "黄豆、纳豆菌、酱油", "不好吃"],
@@ -2791,8 +2789,7 @@ document.getElementById("syncBtn").onclick=async()=>{
 </script>
 <div class="tea-modal" id="teaModal" hidden>
   <div class="modal-mask" id="teaModalMask"></div>
-  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="teaModalTitle">
-    <div class="modal-head"><h3 id="teaModalTitle"></h3><button type="button" id="teaModalClose" aria-label="关闭">×</button></div>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-label="茶卡详情">
     <div class="modal-body" id="teaModalBody"></div>
   </div>
 </div>
@@ -2852,7 +2849,6 @@ const TEA_MON = new Date().getMonth() + 1;
     const ids=TEA_NAME_MAP[name]||[];
     if(ids.length!==1)return;
     const list=TEA_SEED.filter(t=>t.id===ids[0]);
-    $("teaModalTitle").textContent=`${TEA_MON} 月推荐：${name}`;
     $("teaModalBody").innerHTML=`<div class="tea-grid">${list.map(teaCard).join("")}</div>`;
     $("teaModal").hidden=false;
   }
@@ -2861,7 +2857,6 @@ const TEA_MON = new Date().getMonth() + 1;
     const el=e.target.closest("em.tea-link");if(!el)return;
     openTeaModal(el.dataset.drink);
   });
-  $("teaModalClose").onclick=closeTeaModal;
   $("teaModalMask").onclick=closeTeaModal;
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("teaModal").hidden)closeTeaModal();});
   ["teaQ","teaCat","teaLvl","teaMon"].forEach(id=>$(id).addEventListener("input",renderTea));
