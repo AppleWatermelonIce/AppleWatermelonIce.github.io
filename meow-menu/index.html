@@ -294,6 +294,7 @@ footer{text-align:center;font-size:var(--xs);padding:var(--s3) var(--s2) var(--s
 .badges .b.last{background:rgba(154,143,128,.16);color:#8a7f70}
 .wk-cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--s3)}
 .wk-cat h4{margin:0 0 var(--s1);font-size:var(--sm);color:var(--rose)}
+.wk-cat-title{grid-column:1/-1}
 .wk-items{display:flex;gap:6px;flex-wrap:wrap}
 .wk-item{font-size:var(--xs);padding:4px 10px;border-radius:14px;background:rgba(255,255,255,.72);border:0.5px solid var(--line)}
 .wk-item i.tons{font-style:normal;color:var(--rose);margin-left:5px}
@@ -460,6 +461,66 @@ html{overflow-anchor:none}
   .tea-grid{grid-template-columns:1fr}
 }
 
+
+/* === 甜品模块（新增，独立命名空间 ds-；卡片沿用 fr- 样式与全站变量） === */
+.ds-qline{width:100%}
+.ds-qline input[type=search]{width:100%}
+#dsRail .ds-tool{align-items:stretch;gap:0;margin-bottom:0}
+#dsRail .ds-group{padding:8px 0;border-top:0.5px solid var(--line)}
+#dsRail .ds-group:first-child{border-top:0;padding-top:0}
+#dsRail .ds-group .fr-lab{display:block;min-width:0;text-align:left;margin-bottom:6px;color:var(--rose);font-weight:700}
+#dsRail .ds-group .fr-line{justify-content:flex-start;gap:5px}
+#dsRail .ds-group .fr-chip{padding:4px 9px}
+.ds-reset{width:100%;margin-top:var(--s2);padding:6px 10px;border:0.5px solid var(--line);border-radius:12px;background:rgba(255,255,255,.6);color:var(--muted);font-size:var(--xs)}
+.ds-reset:hover{border-color:var(--pink);color:var(--rose)}
+#dsList .region{font-size:var(--md);margin:var(--s2) 0 var(--s1)}
+.ds-card{cursor:pointer;transition:transform .18s ease-out,box-shadow .18s ease-out}
+.ds-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(226,83,127,.14)}
+.ds-card:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.ds-card.ds-ex{opacity:.62}
+.ds-badges{display:flex;gap:4px;flex-wrap:wrap;margin-top:var(--s1)}
+.fr-tag.ex{background:#f4eff2;color:var(--ink);border:0.5px solid var(--line)}
+.ds-ing-pv em{font-style:normal;color:#9a8f80}
+.ds-brand{background:#fff6e8;color:#b06f21;border:0.5px solid #f0dcbf}
+.ds-shop-cat{margin-top:var(--s2);padding-top:var(--s1);border-top:0.5px dashed var(--line)}
+.ds-shop-names{margin:2px 0 8px}
+.ds-shop-cat h4{color:var(--rose)}
+.ds-shop-block{margin:6px 0 8px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.5);border:0.5px solid var(--line)}
+.ds-shop-title{display:inline-block;border:0;background:transparent;padding:0 0 4px;font-family:var(--font-en),var(--font-title);font-weight:700;font-size:var(--xs);color:var(--rose);cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}
+.ds-shop-title:hover{color:var(--ink)}
+.ds-shop-name{cursor:pointer}
+.ds-shop-name:hover{color:var(--rose);text-decoration:underline}
+.fr-shop-name{cursor:pointer}
+.fr-shop-name:hover{color:var(--rose);text-decoration:underline}
+.ds-shop-brand{font-style:normal;font-size:var(--xs);color:#b06f21;margin-left:4px}
+.ds-ing-item b em{font-style:normal;color:#9a8f80;font-weight:400;margin-left:2px}
+#dishDialog.ds-open{max-height:86vh;overflow:auto}
+.ds-dlg{font-size:var(--sm);line-height:1.7}
+.ds-dlg-top{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:var(--s1)}
+.ds-kf{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:var(--s1)}
+.ds-kf span{font-size:var(--xs);padding:2px 8px;border-radius:12px;background:var(--tint);border:0.5px solid var(--line)}
+.ds-kf em{font-style:normal;color:#9a8f80;margin-right:4px}
+.ds-h{margin:var(--s2) 0 4px;font-size:var(--xs);color:var(--rose);letter-spacing:.04em}
+.ds-p{margin:0;font-size:var(--xs);color:var(--ink)}
+.ds-ings{border:0.5px solid var(--line);border-radius:10px;overflow:hidden}
+.ds-grp{padding:3px 8px;background:var(--tint);font-size:var(--xs);color:var(--rose)}
+.ds-ing-row{display:flex;gap:8px;align-items:baseline;padding:4px 8px;border-bottom:0.5px solid var(--line);font-size:var(--xs)}
+.ds-ing-row:last-child{border-bottom:none}
+.ds-ing-row .nm{flex:0 0 auto;min-width:78px}
+.ds-ing-row .amt{font-weight:700;color:var(--rose);flex:0 0 auto}
+.ds-ing-row .nt{color:#9a8f80}
+.ds-steps,.ds-tips{margin:0;padding-left:1.4em;font-size:var(--xs);line-height:1.75}
+.ds-steps li,.ds-tips li{margin:2px 0}
+.ds-tips-intro{margin:0 0 4px;font-size:var(--xs);color:#9a8f80;line-height:1.7}
+.ds-notes{margin-top:var(--s2);padding-top:var(--s1);border-top:0.5px dashed var(--line);font-size:var(--xs);line-height:1.7;color:#9a8f80}
+.ds-notes .b{margin-right:4px}
+.b.nb{background:var(--tint);color:var(--rose)}
+@media(max-width:400px){.ds-ing-row{flex-wrap:wrap}.ds-ing-row .nt{flex:1 1 100%}}
+/* 5 个页签在窄屏保持一行（参考站原为 4 个页签，≤400px 时加宽内边距会挤到换行） */
+@media(max-width:400px){.viewtabs{gap:4px}.viewtab{padding:5px 7px}}
+@media(max-width:360px){.viewtabs{gap:3px}.viewtab{padding:5px 5px;font-size:11px}}
+@media(min-width:701px){#dsShopCat{grid-column:span 2}}
+
 </style>
 </head>
 <body class="edit-locked" data-locked="1">
@@ -474,7 +535,7 @@ html{overflow-anchor:none}
       <button type="button" id="gateToggle" aria-label="显示或隐藏口令" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;cursor:pointer;font-size:16px;padding:6px;color:#9a8f80">👁</button>
     </div>
     <label style="display:flex;align-items:center;gap:7px;margin-top:12px;font-size:12.5px;color:#7a6b72;cursor:pointer">
-      <input type="checkbox" id="gateRemember"> 记住本设备（本机加密保存口令，下次自动填入，仍需点「进入」）
+      <input type="checkbox" id="gateRemember"> 记住本设备
     </label>
     <div class="gerr" style="color:#c0392b;font-size:12.5px;min-height:18px;margin:8px 2px"></div>
     <button type="submit" id="gateGo" style="width:100%;padding:12px;border:0;border-radius:12px;background:#e2537f;color:#fff;font-size:15px;font-weight:600;cursor:pointer">进入</button>
@@ -493,11 +554,11 @@ html{overflow-anchor:none}
   <div class="paper-mid">
   <div class="inner">
     <div class="bar">
-      <button class="primary" id="addToggle" data-edit>添加菜品</button>
       <div class="viewtabs" id="viewTabs">
-        <button class="viewtab on" data-v="list">美食清单</button>
         <button class="viewtab" data-v="weekly">每周食谱</button>
+        <button class="viewtab on" data-v="list">美食清单</button>
         <button class="viewtab" data-v="fruit">水果</button>
+        <button class="viewtab" data-v="dessert">甜品</button>
         <button class="viewtab" data-v="tea">茶谱🍃</button>
       </div>
     </div>
@@ -523,7 +584,7 @@ html{overflow-anchor:none}
         <div class="f">
           <div><label>菜名 *</label><input type="text" name="dName" required></div>
           <div><label>地域</label><input type="text" name="region" list="regionList"><datalist id="regionList"></datalist></div>
-          <div><label>态度</label><select name="status"><option value="2">喜欢</option><option value="1">一般</option><option value="3">想试</option></select></div>
+          <div><label>喜好</label><select name="status"><option value="2">喜欢</option><option value="1">一般</option><option value="3">想试</option></select></div>
         </div>
         <div class="f">
           <div><label>食材标签</label><input type="text" name="food"></div>
@@ -543,7 +604,7 @@ html{overflow-anchor:none}
 
     <div class="panel sug" id="suggestBox">
       <details>
-        <summary>口味候选（<span id="sugCount"></span> 项）</summary>
+        <summary>候选菜品（<span id="sugCount"></span> 项）</summary>
         <div class="sugCfgBar"><button id="sugManageBtn" data-edit>管理候选</button></div>
         <div id="suggest"></div>
       </details>
@@ -557,74 +618,13 @@ html{overflow-anchor:none}
         <div class="wk-actions">
           <button class="wk-recommend">按气温推荐</button>
           <button id="wkSave">保存为上周</button>
-          <button id="wkReset">一键重置</button>
+          <button id="wkReset">重置</button>
         </div>
       </div>
       <div class="wk-menu" id="wkMenu"></div>
       <div class="wk-last" id="wkLast"></div>
       <div class="wk-cats" id="wkShop"></div>
     </section>
-    <section class="weekly-panel fr-panel" id="fruitView" hidden>
-      <div class="layout">
-        <aside class="rail fr-rail" id="frRail">
-          <div class="rail-title" id="frRailTitle"><span>筛选</span><span class="rail-toggle" aria-hidden="true">⌄</span></div>
-          <div class="fr-tool">
-            <div class="fr-line" id="frSeason"></div>
-            <div class="fr-line" id="frMonth"></div>
-            <div class="fr-line" id="frPrice"></div>
-          </div>
-        </aside>
-        <div class="content">
-          <div class="fr-count" id="frCount"></div>
-          <div class="fr-grid" id="frGrid"></div>
-          <details class="fr-notes">
-        <summary>选购要点</summary>
-        <ul>
-          <li><b>按开采日买</b>：耙耙柑 1 月、砂糖橘 12 月初、平和蜜柚 9 月 6 日、百色芒果按年度通告；提前上市多为抢青。</li>
-          <li><b>区分贮藏果</b>：苹果、梨 9–11 月采收，12–2 月在售为贮藏货；沙田柚耐贮 150–180 天。冬季新采选柑橘、草莓、海南芒果、云南香蕉、广西果蔗。</li>
-          <li><b>认准县市</b>：砂糖橘看荔浦、田林，沃柑看武鸣，耙耙柑看蒲江、眉山，脐橙看赣南，草莓看东港、长丰。</li>
-          <li><b>短季当季买</b>：桑葚、杨梅、无花果、鲜柿、草莓集中期多为 1–3 个月。</li>
-        </ul>
-          </details>
-        </div>
-      </div>
-    </section>
-
-<section class="tea-panel" id="teaView" hidden>
-  <div class="layout">
-    <aside class="rail" id="teaRail">
-      <div class="rail-title" id="teaRailTitle"><span>茶谱筛选 <span id="teaCount"></span></span><span class="rail-toggle" aria-hidden="true">⌄</span></div>
-      <div class="rail-body">
-        <input type="search" id="teaQ" placeholder="搜索茶名 产地 品牌">
-        <select id="teaCat"><option value="">全部茶类</option></select>
-        <select id="teaLvl"><option value="">全部咖啡因</option><option value="0">无咖啡因</option><option value="2">☕☕ 低</option><option value="3">☕☕☕ 中</option><option value="4">☕☕☕☕ 高</option><option value="5">☕☕☕☕☕ 很高</option></select>
-        <select id="teaMon"><option value="">全部月份</option><option value="allyear">四季</option></select>
-        <button type="button" id="teaReset">清除筛选</button>
-        <div class="coffee-note"><b>咖啡因等级</b><br>无咖啡因　0 mg/杯（代用茶）<br>☕☕ 低　10–25 mg/杯<br>☕☕☕ 中　25–50 mg/杯<br>☕☕☕☕ 高　50–70 mg/杯<br>☕☕☕☕☕ 很高　≥70 mg/杯</div>
-      </div>
-    </aside>
-    <div class="tea-content">
-      <section class="panel rec tea-rec" id="teaRec"></section>
-      <div class="tea-months" id="teaMonths"></div>
-      <main id="teaList"></main>
-      <details class="docs"><summary>茶谱来源索引（129 条）</summary><div id="teaSources" class="docs-body"></div></details>
-    </div>
-  </div>
-</section>
-
-    <dialog class="wk-dialog" id="wkDialog">
-      <div class="wk-dlg-head"><b id="wkDlgTitle"></b><button id="wkDlgClose" aria-label="关闭">×</button></div>
-      <div class="wk-dlg-list" id="wkDlgList"></div>
-      <div class="wk-dlg-acts"><button id="wkDlgCancel">取消</button><button class="primary" id="wkDlgAdd">加入食谱</button></div>
-    </dialog>
-    <dialog class="wk-dialog dish-dialog" id="dishDialog">
-      <div class="wk-dlg-head"><b id="dishDlgTitle"></b><button id="dishDlgClose" aria-label="关闭">×</button></div>
-      <div class="dish-dlg-body" id="dishDlgBody"></div>
-    </dialog>
-    <dialog class="wk-dialog dish-dialog" id="ingDishesDialog">
-      <div class="wk-dlg-head"><b id="ingDishesDlgTitle"></b><button id="ingDishesDlgClose" aria-label="关闭">×</button></div>
-      <div class="ing-dishes" id="ingDishesDlgBody"></div>
-    </dialog>
     <details class="docs">
       <summary>菜品维护规则（点击展开）</summary>
       <div class="docs-body">
@@ -694,22 +694,100 @@ html{overflow-anchor:none}
   <li>月份窗口、冲泡参数、咖啡因等级、品牌与购买建议均经政府公告、老字号名录与地标授权核验，核验日期 2026-12-28；代用茶依 GH/T 1091-2014 归为非茶树茶，不含咖啡因；「N 月推荐」按系统日期自动切换，年度开采日期需随新季复核更新。</li>
   <li>修改茶谱不得改动 <code>SEED</code>、<code>SUGGEST</code>、<code>all()</code>、<code>renderWeekly()</code> 及采购统计；文案不使用中点作为分隔符。</li>
 </ul>
+      <h4>八、甜品维护规则</h4>
+<ul>
+  <li>「甜品」为独立只读模块，数据在页尾脚本的 <code>DS_DATA</code>（45 款，自制 28 + 外购 17），不写入 localStorage；选中状态复用 <code>weekly</code> 与 <code>bought</code>，随导出/导入与云同步。</li>
+  <li>存储键约定：外购甜品用 <code>甜品_&lt;名称&gt;</code>；自制甜品的配料直接用配料名，与菜谱配料共用采购勾选；<code>ingList()</code> 先合并同名配料，<code>mergeAmt()</code> 再合并同单位数值，区间与非数值用量去重后原样保留；水、食盐由 <code>NOT_BUY</code> 剔除。</li>
+  <li>字段口径：<code>g</code> 取 s=自制 / b=外购，<code>sw</code> 为甜度区间 <code>[下限, 上限]</code>，<code>swl</code> 仅作展示文案；自制含 <code>ing</code>（分组配料）、<code>kf</code>（关键参数）、<code>steps</code>、<code>tips</code>，外购含 <code>brand</code>、<code>origin</code>、<code>texture</code>；<code>ex</code> 标记不吃。</li>
+  <li>筛选由现有字段推导，不新增数据字段：类型按 <code>g</code>，甜度按 <code>sw</code> 区间分桶，口感与食材按 <code>tags</code> / <code>taste</code> / 配料关键词归类，工艺按 <code>kf</code> 关键参数优先判定（外购不参与工艺筛选），已选按 <code>weekly</code>，搜索覆盖名称、标签、口感、配料、做法与备注；「清除筛选」复位全部条件。</li>
+  <li>卡片不显示来源、评分、人数与作者；文案不用中点作分隔符，不添加冗余解释；改动甜品不得修改 <code>SEED</code>、<code>SUGGEST</code>、<code>all()</code>、<code>renderWeekly()</code> 及菜品、水果、茶谱模块。</li>
+  <li>新增甜品前先全表查重，定类型与甜度 → 写标签与口感 → 自制补关键参数、配料、做法与要点，或外购补品牌、原产地、口感 → 同步卡片清单与数据文件 → 跑发布前自检门禁后再推送。</li>
+</ul>
 </div>
     </details>
+    <section class="weekly-panel fr-panel" id="fruitView" hidden>
+      <div class="layout">
+        <aside class="rail fr-rail" id="frRail">
+          <div class="rail-title" id="frRailTitle"><span>筛选</span><span class="rail-toggle" aria-hidden="true">⌄</span></div>
+          <div class="fr-tool">
+            <div class="fr-line" id="frSeason"></div>
+            <div class="fr-line" id="frMonth"></div>
+            <div class="fr-line" id="frPrice"></div>
+          </div>
+        </aside>
+        <div class="content">
+          <div class="fr-count" id="frCount"></div>
+          <div class="fr-grid" id="frGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="weekly-panel fr-panel" id="dessertView" hidden>
+      <div class="layout">
+        <aside class="rail fr-rail" id="dsRail">
+          <div class="rail-title" id="dsRailTitle"><span>筛选</span><span class="rail-toggle" aria-hidden="true">⌄</span></div>
+          <div class="fr-tool ds-tool">
+            <div class="fr-line ds-qline"><input type="search" id="dsQ" placeholder="搜索甜品、配料" aria-label="搜索甜品"></div>
+            <div id="dsFilters"></div>
+            <button type="button" class="ds-reset" id="dsReset">清除筛选</button>
+          </div>
+        </aside>
+        <div class="content">
+          <div class="fr-count" id="dsCount"></div>
+          <div id="dsList"></div>
+        </div>
+      </div>
+    </section>
+
+<section class="tea-panel" id="teaView" hidden>
+  <div class="layout">
+    <aside class="rail" id="teaRail">
+      <div class="rail-title" id="teaRailTitle"><span>茶谱筛选 <span id="teaCount"></span></span><span class="rail-toggle" aria-hidden="true">⌄</span></div>
+      <div class="rail-body">
+        <input type="search" id="teaQ" placeholder="搜索茶名 产地 品牌">
+        <select id="teaCat"><option value="">全部茶类</option></select>
+        <select id="teaLvl"><option value="">全部咖啡因</option><option value="0">无咖啡因</option><option value="2">☕☕ 低</option><option value="3">☕☕☕ 中</option><option value="4">☕☕☕☕ 高</option><option value="5">☕☕☕☕☕ 很高</option></select>
+        <select id="teaMon"><option value="">全部月份</option><option value="allyear">四季</option></select>
+        <button type="button" id="teaReset">清除筛选</button>
+        <div class="coffee-note"><b>咖啡因等级</b><br>无咖啡因　0 mg/杯（代用茶）<br>☕☕ 低　10–25 mg/杯<br>☕☕☕ 中　25–50 mg/杯<br>☕☕☕☕ 高　50–70 mg/杯<br>☕☕☕☕☕ 很高　≥70 mg/杯</div>
+      </div>
+    </aside>
+    <div class="tea-content">
+      <section class="panel rec tea-rec" id="teaRec"></section>
+      <div class="tea-months" id="teaMonths"></div>
+      <main id="teaList"></main>
+      <details class="docs"><summary>茶谱来源索引（129 条）</summary><div id="teaSources" class="docs-body"></div></details>
+    </div>
+  </div>
+</section>
+
+    <dialog class="wk-dialog" id="wkDialog">
+      <div class="wk-dlg-head"><b id="wkDlgTitle"></b><button id="wkDlgClose" aria-label="关闭">×</button></div>
+      <div class="wk-dlg-list" id="wkDlgList"></div>
+      <div class="wk-dlg-acts"><button id="wkDlgCancel">取消</button><button class="primary" id="wkDlgAdd">加入食谱</button></div>
+    </dialog>
+    <dialog class="wk-dialog dish-dialog" id="dishDialog">
+      <div class="wk-dlg-head"><b id="dishDlgTitle"></b><button id="dishDlgClose" aria-label="关闭">×</button></div>
+      <div class="dish-dlg-body" id="dishDlgBody"></div>
+    </dialog>
+    <dialog class="wk-dialog dish-dialog" id="ingDishesDialog">
+      <div class="wk-dlg-head"><b id="ingDishesDlgTitle"></b><button id="ingDishesDlgClose" aria-label="关闭">×</button></div>
+      <div class="ing-dishes" id="ingDishesDlgBody"></div>
+    </dialog>
   </div>
   </div>
   <div class="paper-bot" aria-hidden="true"></div>
 </div>
 <dialog class="cfg-dialog" id="cfgDialog">
-  <h3>管理口味候选</h3>
+  <h3>管理候选菜品</h3>
   <div class="cfg-list" id="cfgList"></div>
   <div class="cfg-actions"><button id="cfgClose">关闭</button></div>
 </dialog>
 <script>
 const FOOD = ["笋","鸡肉","牛肉","猪肉","羊肉","水产","海鲜","鱼","虾蟹","贝类","蟹","蛋","豆腐豆制品","蔬菜","菌菇","面食粉类","米饭","内脏","鸭鹅","土豆","水果"];
 const TASTE = ["酸辣","酸汤","泡菜发酵","麻辣","咸鲜","甜口","咖喱","芝士","烟熏","清淡","番茄","蒜香","饮品"];
-const METHOD = ["汤羹","火锅","炸物","烧烤","炒菜","蒸菜","卤味","凉拌","炖煮","主食小吃","甜品烘焙","生鲜冷食"];
-const STATUS = {2:"喜欢",1:"一般",0:"不喜欢 / 排除",3:"想试"};
+const METHOD = ["汤羹","火锅","炸物","烧烤","炒菜","蒸菜","卤味","凉拌","炖煮","主食小吃","生鲜冷食"];
+const STATUS = {2:"喜欢",1:"一般",0:"不喜欢",3:"想试"};
 const SEASON = ["春","夏","秋","冬","四季"];
 const MEAL = ["早餐","宵夜","正餐"];
 const KINDS = ["家常菜","预制菜","餐厅"];
@@ -1421,16 +1499,18 @@ const decorate=d=>({...d,seasons:seasonOf(d),heat:heatOf(d),oil:oilOf(d),cold:co
 let _dataCache=null,_weekCache=null,_filterSig="";
 function invalidateData(){_dataCache=null;_weekCache=null;_filterSig=""}
 const SEED_OK=d=>Array.isArray(d)&&d.length>=5&&typeof d[0]==="string";
+const DS_MOVED=new Set(["陈皮红豆沙", "松饼（Pancake）", "可颂（Croissant）", "贝果（Bagel）", "巴斯克芝士蛋糕（Basque cheesecake）", "藕粉", "赤豆小元宵", "梅花糕", "云南乳扇", "玫瑰饼", "海南清补凉", "葡式蛋挞", "抹茶蛋糕（布歌东京）", "瑞士卷（盒马 / Ole'）", "白玉卷（Ole'）", "司康（Scone）", "提拉米苏（Tiramisù）", "双皮奶", "绿豆沙"]); // 已移入甜品页 / 已删除的「甜品烘焙」条目（含司康、提拉米苏：按用户意见删除）
+
 const all=()=>{if(_dataCache)return _dataCache;const seen=new Set();
   return (_dataCache=SEED.filter(SEED_OK).map((d,i)=>({id:"s"+i,name:d[0],region:d[1],status:d[2],tags:String(d[3]||"").split("|"),ing:d[4]||"",note:d[5]||"",seed:true}))
   .concat(custom.map((d,i)=>({...d,id:"c"+i,seed:false})))
-  .filter(d=>!hidden.has(d.id))
+  .filter(d=>!DS_MOVED.has(d.name)).filter(d=>!hidden.has(d.id))
   .filter(d=>{if(seen.has(d.name))return false;seen.add(d.name);return true})
   .map(decorate));};
 const allForWeek=()=>{if(_weekCache)return _weekCache;const seen=new Set();
   return (_weekCache=SEED.filter(SEED_OK).map((d,i)=>({id:"s"+i,name:d[0],region:d[1],status:d[2],tags:String(d[3]||"").split("|"),ing:d[4]||"",note:d[5]||"",seed:true}))
   .concat(custom.map((d,i)=>({...d,id:"c"+i,seed:false})))
-  .filter(d=>{const k=d.name||"";if(!k||seen.has(k))return false;seen.add(k);return true})
+  .filter(d=>!DS_MOVED.has(d.name)).filter(d=>{const k=d.name||"";if(!k||seen.has(k))return false;seen.add(k);return true})
   .map(decorate));};
 
 const PREP=new Set(["原味炸鸡","夫妻肺片","卤肥肠","泡椒凤爪","口水鸡","盐水鸭","酱牛肉","卤牛腱","卤鸡爪","卤味拼盘","钵钵鸡","麻辣花生","香肠","腊肉","午餐肉","速冻水饺","螺蛳粉","方便面","泡面","酸辣粉"]);
@@ -1748,7 +1828,7 @@ function closeRecDialog(){
   if(typeof d.close==="function")d.close();else d.removeAttribute("open");
 }
 function openRecDialog(w,picks){
-  const label=w.temp===null?`按日期，${w.season}`:`${w.city||"当地"} ${w.temp}°，${w.season}`;
+  const label=w.temp===null?`${w.season}季推荐`:`${w.city||"当地"} ${w.temp}° ${w.season}季推荐`;
   document.getElementById("wkDlgTitle").textContent=label;
   document.getElementById("wkDlgList").innerHTML=picks.map(d=>
     `<label class="wk-dlg-item"><input type="checkbox" checked data-name="${esc(d.name)}"><span>${esc(d.name)}</span></label>`).join("");
@@ -1831,17 +1911,17 @@ function renderWeekly(){
   const meatCount=chosen.filter(isMeatDish).length;
   const meals=meatCount||chosen.length;
   const wChip=weather.temp!==null
-    ?`<span>${esc(weather.city||"当地")} ${weather.temp}°，<b>${esc(weather.season)}</b></span>`
-    :`<span>按日期，<b>${esc(weather.season)}</b></span>`;
+    ?`<span>${esc(weather.city||"当地")} ${weather.temp}° <b>${esc(weather.season)}季</b></span>`
+    :`<span><b>${esc(weather.season)}季</b></span>`;
   document.getElementById("wkSummary").innerHTML=chosen.length
     ?`<span>已选 <b>${chosen.length}</b> 道</span><span>正餐 <b>${meals}</b> 顿</span><span>荤菜 <b>${meatCount}</b> 道</span>${wChip}`
     :wChip;
   document.getElementById("wkMenu").innerHTML=chosen.length
     ?chosen.map(d=>`<span class="wk-chip"><button class="wk-name" data-dish-name="${esc(d.name)}" title="查看卡片详情">${esc(d.name)}</button><button class="wk-del" data-del-name="${esc(d.name)}" title="从食谱移除" data-edit>×</button></span>`).join("")
-    :(()=>{let bak=[];try{bak=(JSON.parse(localStorage.getItem(WK_BAK_KEY)||"{}").weekly||[]).filter(n=>byName.has(n))}catch(e){}return bak.length?`<div class="wk-empty">还没有选菜 <button class="wk-restore" id="wkRestore">恢复上次选菜（${bak.length}道）</button></div>`:`<div class="wk-empty">还没有选菜</div>`})();
+    :(()=>{let bak=[];try{bak=(JSON.parse(localStorage.getItem(WK_BAK_KEY)||"{}").weekly||[]).filter(n=>byName.has(n))}catch(e){}return bak.length?`<div class="wk-empty">还没有选菜 <button class="wk-restore" id="wkRestore">恢复上次选菜（${bak.length} 道）</button></div>`:`<div class="wk-empty">还没有选菜</div>`})();
   const lastName=[...lastWeek];
   document.getElementById("wkLast").innerHTML=lastName.length
-    ?`<div class="wk-last-head">上周吃过 ${lastName.length} 道（灰底是本周又选的，可换换）：</div>`+
+    ?`<div class="wk-last-head">上周吃过 ${lastName.length} 道</div>`+
       lastName.map(n=>`<button class="wk-last-chip ${weekly.has(n)?"dup":""}" data-dish-name="${esc(n)}" title="查看卡片详情">${esc(n)}</button>`).join("")
     :``;
   const wkRestoreBtn=document.getElementById("wkRestore");
@@ -1875,20 +1955,25 @@ function renderWeekly(){
   const groups={"成品":[],"荤菜":[],"素菜":[],"主食":[],"调料":[]};
   readyCounts.forEach((c,name)=>groups["成品"].push({name,tons:Math.min(c,meals)}));
   counts.forEach((c,name)=>groups[ingGroup(name)].push({name,tons:Math.min(c,meals)}));
-  document.getElementById("wkShop").innerHTML=Object.entries(groups).filter(([,v])=>v.length).map(([k,v])=>
+  const dishGroups=Object.entries(groups).filter(([,v])=>v.length);
+  document.getElementById("wkShop").innerHTML=(dishGroups.length
+    ?`<div class="wk-cat wk-cat-title"><h4>菜品</h4></div>`+dishGroups.map(([k,v])=>
     `<div class="wk-cat"><h4>${k}</h4><div class="wk-items">`+
     v.sort((a,b)=>b.tons-a.tons||a.name.localeCompare(b.name,"zh")).map(x=>`<span class="wk-item ${bought.has(x.name)?"bought":""}"><i class="buy" data-ing="${esc(x.name)}" title="标记已买">${bought.has(x.name)?"✓":""}</i><b data-ing-dishes="${esc(x.name)}" title="查看用到该配料的菜">${esc(x.name)}</b><i class="tons">${x.tons}顿</i></span>`).join("")+
-    `</div></div>`).join("")||`<div class="wk-empty">暂无采购项</div>`;
+    `</div></div>`).join("")
+    :"")||((typeof weekly!=="undefined"&&[...weekly].some(k=>k.startsWith("水果_")||k.startsWith("甜品_")))?"":`<div class="wk-empty">暂无采购项</div>`);
 }
 function setView(v){
   document.getElementById("listView").hidden=v!=="list";
   document.getElementById("weeklyView").hidden=v!=="weekly";
   document.getElementById("teaView").hidden=v!=="tea";
   document.getElementById("fruitView").hidden=v!=="fruit";
+  document.getElementById("dessertView").hidden=v!=="dessert";
   document.querySelectorAll(".viewtab").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
   if(v==="weekly")renderWeekly();
   if(v==="tea"&&window.__teaTest)window.__teaTest.renderTea();
   if(v==="fruit"&&window.__fruitView)window.__fruitView.render();
+  if(v==="dessert"&&window.__dessertView)window.__dessertView.render();
 }
 
 function buildFilters(){
@@ -1906,7 +1991,7 @@ function buildFilters(){
   const pairs=arr=>arr.map(x=>Array.isArray(x)?x:[x,x]);
   const kc={};data.forEach(d=>kc[kindOf(d)]=(kc[kindOf(d)]||0)+1);
   const kinds=[...KINDS].sort((a,b)=>a==="家常菜"?-1:b==="家常菜"?1:kc[b]-kc[a]);
-  const groups=[["region","地域",regions],["kind","类型",kinds],["meal","餐段",MEAL],["season","季节",SEASON],["status","态度",Object.entries(STATUS).filter(([k])=>k!=="0")],["food","食材",FOOD],["taste","口味",TASTE],["method","做法",METHOD]];
+  const groups=[["region","地域",regions],["kind","类型",kinds],["meal","餐次",MEAL],["season","季节",SEASON],["status","喜好",Object.entries(STATUS).filter(([k])=>k!=="0")],["food","食材",FOOD],["taste","口味",TASTE],["method","做法",METHOD]];
   document.getElementById("filters").innerHTML=groups.map(([key,label,items])=>
     `<div class="group"><span class="label">${label}</span><div class="chips">`+
     pairs(items).map(([v,t])=>`<span class="chip ${key==="status"?"st-"+stName[v]:""} ${state.f[key].has(v)?"on":""}" data-k="${key}" data-v="${esc(v)}">${esc(t)}</span>`).join("")+
@@ -2059,7 +2144,7 @@ document.getElementById("viewTabs").onclick=e=>{const b=e.target.closest(".viewt
 document.getElementById("wkSave").onclick=()=>{
   if(!requireEdit())return;
   if(!weekly.size){alert("本周还没选菜，无法保存为上周");return}
-  if(!confirm("把当前本周菜谱存为「上周」，并清空本周开始选下周？\n原来的上周记录会被覆盖。"))return;
+  if(!confirm("将本周菜谱保存为上周，并清空本周？\n原上周记录将被覆盖。"))return;
   backupWeekly();lastWeek=new Set(weekly);saveLastWeek();
   weekly.clear();saveWeekly();clearBought();
   render();renderWeekly();
@@ -2124,7 +2209,7 @@ document.getElementById("wkDlgAdd").onclick=()=>{
   document.querySelectorAll("#wkDlgList input:checked").forEach(i=>weekly.add(i.dataset.name));
   saveWeekly();closeRecDialog();render();renderWeekly();setView("weekly");
 };
-document.getElementById("addToggle").onclick=()=>{
+(document.getElementById("addToggle")||{}).onclick=()=>{
   if(!requireEdit())return;
   const p=document.getElementById("addPanel");p.hidden=!p.hidden;
 };
@@ -2517,7 +2602,7 @@ document.getElementById("syncBtn").onclick=async()=>{
   ];
   const SHIELD_SYMS=["SEED_OK","NOT_BUY","backupWeekly","mergeSyncData","syncPush"];
   const HOTPOT_EXEMPT=new Set(["重庆牛油火锅"]);
-  const VALID_TAGS=new Set([...FOOD,...TASTE,...METHOD]);
+  const VALID_TAGS=new Set([...FOOD,...TASTE,...METHOD,"甜品烘焙"]); /* 旧 SEED 标签仍在册，仅用于门禁校验，不进做法筛选项 */
   const VALID_STATUS=new Set([0,1,2,3]);
 
   const checkRows=(arr,len,label)=>{
@@ -2737,10 +2822,10 @@ document.getElementById("syncBtn").onclick=async()=>{
       const isB=typeof bought!=="undefined"&&bought.has(key);
       return '<span class="wk-item fr-shop-item '+(isB?"bought":"")+'">'+
         '<i class="buy" data-ing="'+key+'" title="标记已买">'+(isB?"✓":"")+'</i>'+
-        '<b>'+d.n+'</b>'+(d.wb==="—"?'':'<i class="fr-shop-price">'+d.wb+' 元/斤</i>')+'</span>';
+        '<b class="fr-shop-name" data-fr-name="'+d.n+'" title="查看水果卡片">'+d.n+'</b>'+(d.wb==="—"?'':'<i class="fr-shop-price">'+d.wb+' 元/斤</i>')+'</span>';
     };
     return '<div class="wk-cat fr-shop-cat" id="frShopCat" data-sig="'+sig+'">'+
-      '<h4>水果标签</h4><div class="wk-items">'+list.map(item).join("")+'</div></div>';
+      '<h4>水果</h4><div class="wk-items">'+list.map(item).join("")+'</div></div>';
   }
   function frShopInject(){
     const host=document.getElementById("wkShop");if(!host)return;
@@ -2765,7 +2850,7 @@ document.getElementById("syncBtn").onclick=async()=>{
     frRailTitle.addEventListener("click",()=>frRail.classList.toggle("collapsed"));
   }
   frShopInject();
-  window.__fruitView={render:frRender};
+  window.__fruitView={render:frRender,data:FR_DATA,range:frRange};
 })();
 </script>
 
@@ -2826,7 +2911,7 @@ const TEA_MON = new Date().getMonth() + 1;
   const r = TEA_REC[TEA_MON];
   const drinkHTML = r.drink.map(x=>`<div>${linkifyTea(x[0])}${linkifyTea(x[1])}</div>`).join("");
   $("teaRec").innerHTML =
-    `<div class="tea-rec-title"><b>${TEA_MON} 月推荐</b><span>按系统日期自动切换，核验日期 2026-12-28</span></div>
+    `<div class="tea-rec-title"><b>${TEA_MON} 月推荐</b></div>
      <ul><li class="drink"><b>当月适饮</b><span>${drinkHTML}</span></li>
      <li><b>当月新茶</b><span>${linkifyTea(r.new)}</span></li>
      <li class="warn"><b>选购提醒</b><span>${linkifyTea(r.tip)}</span></li></ul>`;
@@ -2880,6 +2965,370 @@ const TEA_MON = new Date().getMonth() + 1;
   window.__teaTest={renderTea,openTeaModal,closeTeaModal,TEA_SEED,TEA_SOURCES,TEA_NAME_MAP,TEA_ALLYEAR_IDS};
 })();
 
+</script>
+
+<script>
+/* === 甜品模块（新增，独立脚本，不改动原有函数体，仅通过挂载点接入） ===
+   数据：DS_DATA（仅展示字段，来源/证据/评分不在页面）；存储：weekly / bought 复用原站 Set 与云同步
+   键约定：成品/外购 用「甜品_<名称>」；自制甜品的配料直接用配料名（与菜谱配料共用勾选） */
+(function(){
+  const DS = {"meta":{"title":"喵喵的甜品清单","version":"v2.1","updated":"2026-12-29","total":45,"selfMade":28,"bought":17},"items":[{"n":"戚风蛋糕","en":"","g":"s","sw":[2,2],"swl":"2 轻甜","taste":"绵软蓬松、湿润｜蛋香","tags":["绵软","蓬松","湿润","蛋香"],"notes":[],"kf":[["模具","6寸"],["烤箱","160℃"],["时间","35分钟"]],"ing":[["",[["鸡蛋","3个","蛋黄50g / 蛋白约105g"],["细砂糖","60g",""],["玉米淀粉","5g",""],["玉米油","35g",""],["纯牛奶","40g",""],["低筋面粉","50g",""]]]],"steps":["蛋黄加玉米油、纯牛奶，搅匀至乳化。","蛋白分3次加糖，第三次同时加入玉米淀粉，打至坚挺的小尖角。","低筋面粉筛入蛋黄糊，拌匀。","蛋白霜与蛋黄糊切拌均匀（不要画圈）。","烤箱预热160℃，上下火烤35分钟。","出炉震一下模具，立即倒扣，晾凉至完全冷却再脱模。"],"tips":["蛋白分3次加糖，末次同加玉米淀粉，打至坚挺小尖角；蛋黄糊与蛋白霜切拌而非画圈；出炉震出热气后立即倒扣晾凉。"]},{"n":"日式轻乳酪蛋糕","en":"","g":"s","sw":[2,2],"swl":"2 轻甜","taste":"绵软湿润、入口即化｜奶香微酸","tags":["绵软","湿润","入口即化","奶香","微酸"],"notes":[],"kf":[["模具","7寸"],["烘烤","水浴 180℃ 15分钟 → 160℃ 25分钟"],["余温焖","40–60分钟"],["冷藏","过夜"]],"ing":[["",[["奶油奶酪","300g",""],["发酵黄油","45g",""],["蛋黄","57g",""],["细砂糖（蛋黄用）","20g",""],["玉米淀粉","11g",""],["牛奶","150g",""],["蛋白","95g",""],["细砂糖（蛋白用）","55g",""]]]],"steps":["模具内垫烘焙纸，纸边高出模具；活底模外包锡纸防进水。","奶油奶酪回温软化，加融化黄油拌匀。","蛋黄加20g糖、玉米淀粉拌匀；牛奶煮沸冲入，隔沸水快速搅至卡仕达状，趁热倒入奶酪糊。","蛋白冷冻至边缘出现薄冰，加55g糖打至湿性发泡。","蛋白霜分次加入蛋黄糊，翻拌均匀。","入模，烤盘注热水水浴；烤箱预热180℃烤15分钟，转160℃再烤25分钟。","用余温焖40–60分钟，取出冷藏过夜后脱模。"],"tips":["模具四周与底部垫纸且高出模具（蛋糕极脆，否则脱模必破）；牛奶煮沸冲入蛋黄淀粉糊后须隔沸水快速搅至粘稠（隔热水不够）；蛋白冷冻至靠碗壁出现薄冰再打；卡仕达趁热倒入奶酪糊，活底模外包锡纸防进水，水浴后利用余温焖40–60分钟，冷藏过夜再脱模。"]},{"n":"柠檬轻乳酪蛋糕","en":"","g":"s","sw":[2,2],"swl":"2 轻甜","taste":"绵滑湿润｜柠檬清爽微酸","tags":["绵滑","湿润","柠檬清爽","微酸"],"notes":[["未验证","柠檬皮屑与柠檬汁的用量无原方依据。"],["提示","其余做法与关键数值同「日式轻乳酪蛋糕」。"]],"kf":[["模具","7寸"],["做法","同日式轻乳酪蛋糕"]],"ing":[["沿用日式轻乳酪蛋糕",[["全部材料","同「日式轻乳酪蛋糕」",""],["柠檬皮屑","1个柠檬","未验证"],["柠檬汁","15ml（1 tbsp）","未验证"]]]],"steps":["按日式轻乳酪蛋糕的步骤操作。","在奶酪糊中加入柠檬皮屑与柠檬汁，拌匀即可。"],"tips":[]},{"n":"巴斯克芝士蛋糕","en":"Basque Cheesecake","g":"s","sw":[3,4],"swl":"3–4 适中偏甜","taste":"绵密醇厚｜焦香、芝士咸香","tags":["绵密","醇厚","焦香","芝士咸香"],"notes":[["未验证","糖/奶酪 ≈ 43.6%，属偏甜档；减糖属未验证调整。"],["提示","低甜备选：270g 糖 / 900g 奶酪（30%）方案。"],["提示","美食清单「甜品烘焙」里的「巴斯克芝士蛋糕（Basque cheesecake）」即本款，已合并。"]],"kf":[["模具","9寸活底模"],["烤箱","260℃（500°F）"],["时间","25–30分钟"],["中心温度","85℃（185°F）"]],"ing":[["",[["奶油奶酪","681g",""],["细砂糖","297g",""],["盐","1/2 tsp","约3g"],["鸡蛋","5个",""],["淡奶油","170g",""]]]],"steps":["两张烘焙纸揉皱后交错压入9寸活底模，并折好边。","全部材料放入料理机，打约5分钟至完全无颗粒。","烤箱预热260℃（500°F），烤25–30分钟至表面深褐、边缘凝固、中心仍晃动。","判断熟度：距边1寸处中心温度达85℃（185°F）即出炉。","冷却后室温或冷藏食用。"],"tips":["烘焙纸先揉皱再交错压模，贴合且防粘；料理机打约5分钟至完全无颗粒；260℃高温快烤，25分钟起每分钟检查，距边1寸、深1寸处达85℃即出炉，中心必须仍明显晃动；过熟即失去流心质感。"]},{"n":"全熟慕斯","en":"Chocolate Mousse Cake","g":"s","sw":[3,3],"swl":"3 适中","taste":"丝滑轻盈｜可可微苦","tags":["丝滑","轻盈","可可微苦"],"notes":[["提示","蛋黄与朗姆酒原方均标「可不加」，省略属原方允许范围；全熟无生食风险。"],["未验证","可可戚风用戚风蛋糕配方，将部分低粉换成可可粉。"]],"kf":[["模具","6寸"],["冷藏","4小时或过夜"]],"ing":[["蛋糕体",[["6寸可可戚风","2片","可参考戚风蛋糕，部分低粉换可可粉（未验证）"]]],["慕斯糊",[["黑巧克力","86g","原方用德芙黑巧"],["淡奶油","200g",""],["糖粉","20g",""],["牛奶","50g",""],["吉利丁片","10g","约2片"],["蛋黄","1个","可不加"],["朗姆酒","适量","可不加"]]],["饰面",[["淡奶油","80g",""],["糖粉","8g","打至可裱花"],["可可粉","适量","筛面"]]]],"steps":["黑巧克力隔水融化。","淡奶油打至六分发，冷藏备用。","吉利丁片泡软挤干，放入牛奶中微波化开；趁热拌入蛋黄（可省）、巧克力与朗姆酒（可省）。","先取少量打发奶油与巧克力液拌匀，再并入余下奶油。","一层蛋糕 + 半份慕斯糊，再放一层蛋糕 + 余下慕斯糊。","冷藏4小时或过夜；用热毛巾捂模或吹风机吹模壁一圈后脱模。","饰面奶油加糖粉打至可裱花，裱花后筛可可粉。"],"tips":["吉利丁液与奶油浓稠度、温度相当再混合；先取少量打发奶油与巧克力液完全混匀，再倒回余下奶油，避免结块；奶油打六分发（倾斜可缓慢流动、尖角朝下），打太硬影响轻盈；慕斯糊过稀时先冷藏几分钟变稠再入模，否则蛋糕片会浮起。"]},{"n":"泡芙","en":"Cream Puff","g":"s","sw":[3,3],"swl":"3 适中","taste":"外酥内软｜卡仕达奶香","tags":["外酥","内软","卡仕达奶香"],"notes":[["未验证","卡仕达糖20g 为原方40g 的减糖版。"]],"kf":[["烤箱","210℃ 10–15分钟 → 180℃ 20–30分钟"],["面糊状态","倒三角、尖角约4cm 不滑落"],["加蛋温度","60–65℃"]],"ing":[["泡芙",[["低筋面粉","100g",""],["水","160g",""],["色拉油","70g","或黄油80g"],["糖","1小勺","约4g"],["盐","1/2小勺","约3g"],["鸡蛋","约3个",""]]],["卡仕达",[["蛋黄","2个",""],["牛奶","200g",""],["糖","20g","原方40g，减糖未验证"],["香草精","几滴",""],["玉米淀粉","15g",""],["黄油","15g","可选"]]]],"steps":["水+盐+糖+油煮沸，一次性倒入面粉烫熟，再小火翻炒至面团成团、不粘锅。","降温至60–65℃分次加蛋，挑起呈倒三角、尖角约4cm不滑落即可。","烤箱预热210℃烤10–15分钟定型，转180℃再烤20–30分钟至黄褐色，中途不开门。","冷却后填馅。","卡仕达：蛋黄加糖打至发白，筛入淀粉，冲入煮开的牛奶。","回锅小火不停搅拌至冒小泡，离火拌入黄油。","坐冰水5分钟，冷藏至冰凉再填馅（热馅会使泡芙皮回软）。"],"tips":["水油煮沸后一次性倒入面粉烫熟；面糊降至60–65℃再分次加蛋，挑起呈倒三角、尖角约4cm不滑落为准；210℃定型后降180℃，中途绝不开烤箱门；卡仕达蛋黄务必打至发白，滚烫牛奶分次冲入，回锅小火不停搅拌，离火立即坐冰水。"]},{"n":"蔓越莓曲奇","en":"Cranberry Cookies","g":"s","sw":[3,3],"swl":"3 适中","taste":"酥脆｜黄油、果酸","tags":["酥脆","黄油","果酸"],"notes":[["未验证","糖粉/低粉 ≈ 42.9%，偏甜；减糖属未验证调整。"],["提示","巧克力口味暂无高分原方，未列入做法。"]],"kf":[["烤箱","170℃"],["时间","约20分钟"],["冷藏","≥2小时"],["切片","约0.5cm"]],"ing":[["",[["低筋面粉","350g",""],["糖粉","150g",""],["无盐黄油","250g",""],["蔓越莓干","125g","切碎"],["鸡蛋","1个",""]]]],"steps":["黄油提前2小时室温软化至手指能戳洞。","加过筛糖粉，用刮刀压拌混匀（勿打发）。","鸡蛋分2次加入，每次用电动打蛋器低速混匀至吸收。","筛入低粉，加切碎的蔓越莓干，拌至无干粉即停。","装模塑形，冷藏≥2小时变硬，切约0.5cm厚片，留足间距。","烤箱预热170℃，上下火烤约20分钟。","出炉软属正常，冷却变硬；若仍软则低温回炉烘干。"],"tips":["黄油软化到手指能戳洞但不能化成液体；糖粉用刮刀压拌不打发；蛋液分2次加入，吸收后再加，过度打发会变形；加粉与果干后拌至无干粉即停，手温会融黄油；冷藏≥2小时变硬再切0.5cm；出炉软属正常，放凉变硬，仍软才低温回炉。"]},{"n":"鸡蛋牛乳布丁","en":"Crème Caramel","g":"s","sw":[3,3],"swl":"3 适中","taste":"嫩滑弹润｜焦糖蛋奶","tags":["嫩滑","弹润","焦糖","蛋奶"],"notes":[["提示","焦糖用热水原方写「适量」，此处约30ml。"]],"kf":[["水浴","160℃ 25–30分钟"],["奶液温度","约70℃"],["焦糖热水","约90℃"]],"ing":[["布丁液",[["牛奶","510g",""],["淡奶油","180g",""],["蛋黄","60g",""],["全蛋液","30g",""],["砂糖","66g",""],["香草荚","1/2根",""]]],["焦糖底",[["细砂糖","100g",""],["热水","约30ml","原方写「适量」"]]]],"steps":["糖大火熬至黄棕色，冲入约90℃热水煮开离火，趁热铺模底。","牛奶+淡奶油+香草籽煮至约70℃。","缓缓冲入蛋糖液，过筛。","分装布丁杯约6–8分满，烤盘注热水至模具一半高，水浴160℃烤25–30分钟。","立即脱出热水降温，冷藏。"],"tips":["焦糖煮至黄棕色即冲入约90℃热水，勿煮到发黑；奶液加热至约70℃后呈线状缓缓倒入蛋糖液并避气泡，多次过筛；水浴烤完立即从热水中取出降温，否则余温继续加热变老。"]},{"n":"陈皮红豆沙","en":"Red Bean Soup with Tangerine Peel","g":"s","sw":[2,3],"swl":"2–3 轻甜至适中","taste":"绵密沙感｜红豆、陈皮清苦","tags":["绵密沙感","红豆","陈皮清苦"],"notes":[["提示","美食清单「甜品烘焙」里的「陈皮红豆沙」即本款，已合并。"]],"kf":[["份量","4–5碗"],["浸泡","6–12小时"],["炖煮","1.5–2小时"]],"ing":[["",[["红豆","200g",""],["新会五年陈皮","8g",""],["建宁莲子","约30g","原方写「一把」"],["水","2.5L",""],["老冰糖","50g",""]]]],"steps":["红豆泡6–12小时。","陈皮温水泡30分钟，刮去白瓤切丝（泡陈皮的水留用）。","红豆加水烧开后倒掉水去涩，入砂锅加陈皮与陈皮水。","大火20–30分钟煮至开花，转小火1.5–2小时（后期不断搅拌防糊）。","关火前35分钟下莲子，前10分钟下冰糖。"],"tips":[]},{"n":"酒酿赤豆小元宵","en":"","g":"s","sw":[2,3],"swl":"2–3 轻甜至适中","taste":"软糯滑润｜米酒香、微酸、桂花","tags":["软糯","滑润","米酒香","微酸","桂花"],"notes":[["未验证","红糖60g 减量属未验证调整。"],["提示","不加酒酿、只放红豆＋小圆子＋桂花＋糖，就是美食清单里的「赤豆小元宵」，已合并。"]],"kf":[["浸泡","4小时"],["煮豆","3–4小时"]],"ing":[["",[["红豆","200g",""],["小元宵","250g",""],["酒酿","400g",""],["藕粉","3小包","约30g"],["红糖","60g",""],["桂花","约1g",""]]]],"steps":["红豆泡4小时，煮成红豆沙约3–4小时（也可此时加入酒酿，煮开即止，久煮酒香散失）。","另锅水开下小元宵，浮起即关火捞出，过凉水防粘。","小元宵放入滚开的红豆汤，再次浮起关火。","藕粉加少许凉水调开，倒入汤中搅拌至粘稠。","撒桂花。"],"tips":[]},{"n":"龟苓膏","en":"Guilinggao","g":"s","sw":[1,3],"swl":"1–3 微甜至适中","taste":"滑嫩弹润、清凉｜草本微苦回甘","tags":["滑嫩","弹润","清凉","草本微苦回甘"],"notes":[["未验证","原方糖100g 偏甜，减糖属未验证调整。"]],"kf":[["冷藏","2–3小时"],["火候","中小火"]],"ing":[["",[["龟苓膏粉","25g",""],["冷水","120g",""],["开水","500g",""],["糖","100g",""]]]],"steps":["粉与冷水搅至无颗粒。","沸水化开糖成糖水，倒入粉水中快速搅匀。","中小火边加热边不停搅拌至粘稠冒小泡泡（忌大火，易结块、沾底）。","关火迅速倒入模具（凝固很快，动作慢成品会不规则）。","冷却后冷藏2–3小时至凝固，切块配蜂蜜/炼乳。"],"tips":["粉与冷水先搅至完全无颗粒；糖水须用沸水冲入粉水并快速搅匀；中小火（忌大火，易出现不规则与沾底）边加热边不停搅拌至粘稠冒小泡；关火后迅速入模，凝固很快，动作慢会成品不规则。"]},{"n":"低甜黑巧甘纳许","en":"Dark Chocolate Ganache","g":"s","sw":[2,2],"swl":"2 轻甜（原方约3）","taste":"丝滑绵密、入口即化｜可可微苦","tags":["丝滑","绵密","入口即化","可可微苦"],"notes":[["提示","无生蛋，淡奶油经沸腾加热。"],["未验证","原方用牛奶巧克力（甜度约3）；换70%黑巧为低甜版。"]],"kf":[["冷藏","约2小时"],["模具","约15×15cm 方形模"],["奶油温度","煮沸"]],"ing":[["",[["牛奶巧克力","100g","可换70%黑巧（未验证）"],["蜂蜜","15g",""],["淡奶油","180g",""],["无盐黄油","25g",""],["朗姆酒","5ml","可选"],["可可粉","适量","撒面"]]]],"steps":["巧克力切碎，与蜂蜜混合。","淡奶油加热至沸腾后倒入，静置1分钟，搅至顺滑。","加黄油（与朗姆酒）拌匀。","倒入铺油纸的方形模（约15×15cm），冷藏约2小时至凝固。","切块后撒可可粉。"],"tips":["淡奶油须加热至沸腾后倒入巧克力与蜂蜜中，静置1分钟再搅至顺滑；倒入后不要立刻猛搅，避免温度骤降结颗粒。"]},{"n":"意式奶冻","en":"Panna Cotta","g":"s","sw":[2,2],"swl":"2 轻甜","taste":"丝滑弹嫩｜奶油、柑橘微酸","tags":["丝滑","弹嫩","奶油","柑橘微酸"],"notes":[["未验证","含西柚；去西柚属未验证调整。"],["提示","果冻层吉利丁原方10g，实操用6g。"]],"kf":[["模具","六连模"],["冷冻","30分钟 × 2 次 + 隔夜"]],"ing":[["柠檬奶冻",[["淡奶油","200g",""],["牛奶","35g",""],["柠檬汁","28g",""],["吉利丁片","6g",""],["细砂糖","38g",""]]],["西柚香橙果冻",[["西柚汁","100g",""],["香橙汁","85g",""],["柠檬汁","15g",""],["糖","20g",""],["吉利丁片","10g","实操用6g"]]]],"steps":["淡奶油+牛奶+糖小火加热至糖融，加泡软的吉利丁。","冷却后加柠檬汁，入六连模4分满，冷冻30分钟。","果汁+糖小火加热融化吉利丁，倒入至8分满，再冷冻30分钟。","倒入剩余奶冻至9分满，冷冻隔夜后脱模。"],"tips":[]},{"n":"雪芭","en":"Sorbet","g":"s","sw":[3,4],"swl":"3–4 适中偏甜","taste":"冰爽细腻、无脂｜柠檬/莓果酸甜","tags":["冰爽","细腻","无脂","柠檬/莓果酸甜"],"notes":[["未验证","减糖属未验证调整。"],["提示","每份含糖约42g。"]],"kf":[["份量","4–6份"],["每份含糖","约42g"],["冷冻","1.5小时 + 每小时搅1次共4小时"]],"ing":[["",[["白砂糖","250g",""],["水","250ml",""],["柠檬皮","1条",""],["柠檬汁","100ml","2–3个柠檬"],["伏特加","2 tbsp","约30ml，可选"]]]],"steps":["水+糖+柠檬皮加热溶解后煮沸3分钟。","冷却后弃皮，加柠檬汁与伏特加。","入冷冻盒冻1.5小时，打散边缘冰晶。","之后每小时搅1次，共4小时至可挖球。","密封冷冻，可存1个月。"],"tips":[]},{"n":"铜锣烧","en":"Dorayaki","g":"s","sw":[3,3],"swl":"3 适中","taste":"绵软松软｜红豆沙、蜂蜜","tags":["绵软","松软","红豆沙","蜂蜜"],"notes":[],"kf":[["火候","最小火"],["每勺","约2 tbsp（直径7–8cm）"],["翻面","大气泡逐个破裂时"]],"ing":[["",[["牛奶","130g",""],["玉米油或融化黄油","12g",""],["蜂蜜","12g",""],["低筋面粉","120g",""],["奶粉","10g",""],["大鸡蛋","2个","带壳约65g/个"],["白砂糖","40g",""],["红豆沙","约150–200g","每个饼夹约20g"],["泡打粉","3g","可选，新手可加"]]]],"steps":["液体与粉类（低粉+奶粉，新手可加3g泡打粉）用蛋抽一字拌匀成粘稠面糊。","全蛋+40g糖高速打发至发白、体积4–5倍，转最低速再打2分钟至提起画8字不消失。","分两次与面糊翻拌均匀。","不粘锅最小火预热2分钟，不放油；每勺约2 tbsp（直径约7–8cm），烙至表面大气泡逐个破裂翻面，再20秒出锅。","夹红豆沙。"],"tips":["全蛋+糖高速打至发白、体积4–5倍，再转最低速打2分钟收细气泡，提起画8字不消失；面糊分两次与粉糊翻拌，拌好立刻煎防消泡；不粘锅最小火预热2分钟、不放油，表面大气泡逐个破裂时翻面，再煎20秒即出。"]},{"n":"葡式蛋挞","en":"Pastel de Nata","g":"s","sw":[3,3],"swl":"3 适中","taste":"外酥内嫩滑｜焦糖蛋奶微焦","tags":["外酥","内嫩滑","焦糖蛋奶微焦"],"notes":[["提示","美食清单「甜品烘焙」里的「葡式蛋挞」即本款，已合并。"]],"kf":[["成品","10个"],["烤箱","200℃"],["时间","25分钟"]],"ing":[["",[["速冻挞皮","10个","不解冻"],["纯牛奶","110g",""],["鸡蛋","1个","约55g"],["蛋黄","1个","约15g"],["细砂糖","40g",""],["动物性淡奶油","180g",""]]]],"steps":["糖+牛奶搅1分钟至溶。","全蛋+蛋黄打散但不过度打发，倒入牛奶轻混，再加淡奶油轻混。","挞水过筛≥3次。","挞皮不解冻铺烤盘，挞水倒9分满。","烤箱预热200℃，上下火中层/中下层烤25分钟，至表面焦糖黑点、挞皮金黄。"],"tips":["蛋液打散但不过度打发（避免起泡）；挞水过筛≥3次去蛋筋与气泡；速冻挞皮不解冻直接用；倒9分满，烤后才有嫩滑布丁层；200℃烤至表面出现焦糖黑点、挞皮金黄。"]},{"n":"法式千层","en":"Mille Crêpe Cake","g":"s","sw":[3,4],"swl":"3–4 适中偏甜","taste":"绵软层叠｜柠檬奶油清爽","tags":["绵软","层叠","柠檬奶油清爽"],"notes":[["提示","配方实为柠檬奶油夹馅。"]],"kf":[["锅","15–16cm"],["煎制","每面1分钟，共约12张"],["冷藏","1小时或过夜"]],"ing":[["饼皮",[["低筋面粉","100g",""],["鸡蛋","2个",""],["牛奶","300ml",""],["融化黄油","1 tbsp","约14g"]]],["夹馅",[["柠檬皮","1个",""],["马斯卡彭","250g",""],["双重奶油 (double cream)","250ml",""],["糖","50g",""]]],["糖浆",[["细砂糖","115g",""],["柠檬汁","2个柠檬",""],["水","100ml",""]]]],"steps":["饼皮材料搅匀，静置30分钟（可立即用）。","15–16cm锅抹黄油，每面煎1分钟，共约12张，煎好晾凉再叠。","夹馅打至半发可涂抹。","逐层抹2–3 tbsp（约30–45g），顶部以馅收尾。","冷藏1小时或过夜定型。","糖+柠檬汁+水煮成稀糖浆放凉；修边后淋上。"],"tips":["饼皮面糊静置30分钟（赶时间可免），15–16cm锅每面煎1分钟共约12张；夹馅只打至半发、仍可涂抹，打太硬难抹平；逐层抹2–3 tbsp，冷藏1小时或过夜定型后再修边、淋糖浆。"]},{"n":"美式 Pancake","en":"American Pancakes","g":"s","sw":[2,2],"swl":"2 轻甜","taste":"松软蓬松｜蛋香、奶香","tags":["松软","蓬松","蛋香","奶香"],"notes":[["未验证","原方盐3g 偏咸甜口，减盐属未验证调整。"],["提示","美食清单里的「松饼（Pancake）」即本款，已合并。"]],"kf":[["成品","约10几个小饼"],["火候","中小火，不放油"],["翻面","表面出现细密泡泡时"]],"ing":[["",[["鸡蛋","1个",""],["细砂糖","15–30g","15g几乎不甜，30g微甜"],["食盐","3g","偏咸甜口"],["香草精","几滴",""],["牛奶","230g",""],["泡打粉","5g",""],["中筋面粉","160g",""],["熔化无盐黄油","20g",""]]]],"steps":["蛋+糖+盐+香草精打散，加牛奶搅匀。","筛入中筋面粉与泡打粉，搅至无干粉即停。","加熔化黄油搅匀。","不粘锅中小火预热，不放油，舀一勺面糊自然摊圆。","表面出现细密泡泡时翻面，再煎几十秒。"],"tips":["加粉后搅至无干粉即停，勿久搅；不粘锅中小火预热、不放油，面糊会自行摊圆；等表面出现细密泡泡才翻面，再煎几十秒；糖15g几乎不甜，适合配枫糖浆（30g适合单吃）。"]},{"n":"日式舒芙蕾","en":"Soufflé Pancake","g":"s","sw":[2,2],"swl":"2 轻甜","taste":"轻盈绵软、空气感｜蛋香、酸奶微酸","tags":["轻盈","绵软","空气感","蛋香","酸奶微酸"],"notes":[["提示","放置后轻微回缩属正常现象，现做现吃口感最佳。"]],"kf":[["火候","全程小火"],["时间","蒸汽2分钟 → 翻面再煎约1分钟"],["加水","一小勺"]],"ing":[["",[["鸡蛋","2个","分蛋"],["低筋面粉","45g",""],["酸奶","40g",""],["糖","25g",""],["盐","一小撮","约0.5g"],["香草精","2滴",""],["泡打粉","2g","稳定器，介意可不加"]]]],"steps":["分蛋。","蛋清加糖，打至提起有稳定、略下垂的小尖角。","蛋黄+酸奶+盐+香草精打匀，筛入低粉与泡打粉拌匀。","先取1/3蛋白与蛋黄糊快速翻拌，再倒回余下蛋白翻拌均匀。","平底锅小火融化黄油，舀1勺面糊下锅，再叠半勺垒高。","加一小勺水，盖锅盖小火蒸汽加热。","2分钟后轻柔翻面，再煎约1分钟。"],"tips":["鸡蛋要新鲜：新鲜蛋清更容易打发、泡沫更稳定。","装蛋清的盆无水无油，否则打不高或打不发。","蛋白别打过头：打到提起打蛋器形成「稳定、略下垂的小尖角」即停；打过头质地变粗糙、易消泡塌架。","翻拌要快、轻、用翻拌手法，拌好立刻下锅：面糊在锅里等待越久，泡沫流失越多。","叠高起始体积：先舀1勺面糊入锅，再在表面加半勺垒高（必要条件，不是可选项）。","加一小勺水 + 盖锅盖：利用水蒸气温柔焖熟顶部，而不是靠加大底火硬煎。","2分钟后翻面，动作要轻柔，再煎约1分钟；黄油易焦，火候没把握就换植物油。","泡打粉 2g 是稳定器：介意可不加，但加了面糊更稳定、在锅中膨胀得更高。"],"tt":"为什么做高、做蓬松特别难","ti":"与戚风同样靠蛋白霜撑起体积，但平底锅单面煎制受热不均，翻面早一步就塌，火大一步就焦。"},{"n":"Dutch Baby","en":"","g":"s","sw":[1,2],"swl":"1–2 微甜至轻甜","taste":"边缘酥脆、内部湿润软韧｜蛋香、黄油香","tags":["边缘酥脆","内部湿润软韧","蛋香","黄油香"],"notes":[["未验证","原方未标锅径；1蛋份量宜用小号铸铁锅（约16cm），锅过大面糊摊薄涨不高。"],["勘误","原文步骤2把装饰用水果酸奶误写入面糊，已按材料表作装饰处理。"]],"kf":[["锅","小号铸铁锅约16cm（未验证）"],["烤箱","210℃"],["时间","15分钟"]],"ing":[["",[["全蛋","1个","50–55g"],["牛奶","65g",""],["低筋面粉","20g",""],["黄油","5g",""],["白糖","5g","可不加"],["稠酸奶","约100g","装饰"],["水果","适量","装饰"]]]],"steps":["铸铁锅放黄油，入烤箱210℃预热至黄油融化、锅体滚烫。","蛋+牛奶+低筋粉（+可选糖）搅至顺滑无颗粒。","取出热锅倒入面糊，立刻回炉210℃烤15分钟，至高高胀起、上色。","出炉后回缩成盆状属正常，铺稠酸奶与水果。"],"tips":["铸铁锅与黄油一起入烤箱预热到210℃，锅够热才能瞬间产生蒸汽推高面糊；面糊只搅匀、不过度搅拌（防起筋变韧）；热锅倒入后立刻回炉、中途不开门（开门温度骤降会立即塌）；出炉几分钟内回缩属正常，趁热吃。"]},{"n":"双皮奶","en":"Double-skin Milk Pudding","g":"s","sw":[2,3],"swl":"2–3 轻甜至适中（糖可省）","taste":"嫩滑绵密、两层奶皮｜水牛奶香","tags":["嫩滑","绵密","奶皮","水牛奶香"],"notes":[["提示","冷藏后凝固更牢、奶皮更醇厚；温热时偏嫩，别用蒸太久去「补凝固」。"],["提示","剩下的蛋黄可做卡仕达酱、蛋挞或鸡蛋布丁，不浪费。"],["提示","外购可选顺德民信、仁信老铺（品牌见卡片「外购品牌」标签）；本页按自制收录。"]],"kf":[["牛奶","400g"],["蛋清","45g"],["蒸制","中小火12分钟"],["冷藏","2小时"]],"ing":[["",[["全脂牛奶","400g","脂肪≥3.2%，别用脱脂"],["淡奶油","40g","提高脂肪，奶皮更厚"],["炼奶","60g","带甜味，可减半"],["蛋清","45g","约1.5个鸡蛋的蛋清"],["细砂糖","10–20g","选配，不加也有淡甜"]]]],"steps":["全脂牛奶、淡奶油、炼奶倒入奶锅，小火边加热边搅匀，煮到微微冒泡即关火（不要煮沸）。","分装进小碗，静置冷却至表面结出一层奶皮（约8–12分钟）。","用筷子在奶皮边缘戳一个小口，把碗里的牛奶慢慢倒回奶锅；碗底留一点奶托住奶皮。","蛋清用筷子打散（只搅散、不打发），倒入牛奶中搅匀，要加糖此时加；混合液过筛1–2遍。","沿碗边把奶液缓缓倒回碗里，奶皮会重新浮起。","碗口盖保鲜膜或扣一个小盘，蒸锅水开后放入，转中小火蒸12分钟（小碗10分钟），关火焖3–5分钟。","取出自然冷却，表面结成第二层奶皮；冷藏2小时以上更醇厚。"],"tips":["必须用脂肪≥3.2%的全脂奶，加淡奶油补脂肪，奶皮才结得厚、倒奶不易破。","蛋清用量每100ml牛奶不超过20g，多了成品发硬、像布丁。","蛋清只画圈搅散、不打发；打进空气蒸出来全是蜂窝孔。","倒回碗里要贴碗边慢倒，冲中间会把第一层奶皮压沉，就只剩一层皮。","蒸时一定盖膜或扣盘，冷凝水滴落会砸出坑、局部不凝。","想更低甜：炼奶减到30g、细砂糖省去，靠蜜红豆或桂花提味。"],"ob":"民信 / 仁信（顺德）"},{"n":"柠檬薄荷水","en":"Lemon Mint Water","g":"s","sw":[1,1],"swl":"1 微甜","taste":"冰爽清冽｜柠檬酸香、薄荷凉","tags":["冰爽","清冽","柠檬酸香","薄荷凉"],"notes":[["提示","原方为1杯量，蜂蜜写「2勺」（约25g）；减糖属未验证调整。"]],"kf":[["份量","1大杯"],["柠檬","1个"],["薄荷","10多片"],["蜂蜜","2勺"]],"ing":[["",[["柠檬","1个","切片压汁"],["薄荷叶","10多片","留几片装饰"],["冰块","8块",""],["凉水","350g","冰水更清爽"],["蜂蜜","2勺","约25g"]]]],"steps":["薄荷洗净，泡一下水备用。","柠檬切片放入杯中，用捣棒或勺背压出汁。","加入薄荷叶，继续压出香气。","加入蜂蜜、冰水和冰块，盖紧摇匀。","倒出，摆几片薄荷叶装饰；不喜渣可过滤。"],"tips":["柠檬和薄荷都是压出汁和香气就停，别打碎，碎了会出苦味。","用冰水加冰块一起摇，口感最清爽；没有摇杯就用勺压匀。","柠檬切薄片、去籽，白瓤厚就削掉一层。","想更低甜：蜂蜜减到1勺（属未验证调整）。"]},{"n":"百合绿豆汤","en":"Mung Bean Soup with Lily Bulb","g":"s","sw":[2,2],"swl":"2 轻甜","taste":"清甜沙糯｜绿豆清香、百合微糯","tags":["沙糯","清润","绿豆清香","百合微甜"],"notes":[["提示","美食清单里的「绿豆沙」按同一配方多煮15分钟并压碎即可，已合并。"]],"kf":[["份量","4碗"],["绿豆","120g"],["鲜百合","2颗"],["清水","1000ml"]],"ing":[["",[["绿豆","120g","1量杯；想稠加到150g"],["鲜百合","2颗","干百合用约20g"],["白砂糖","3–4勺","约30–40g"],["清水","1000ml",""]]]],"steps":["绿豆洗净放入电饭煲内胆，加清水1000ml。","按「稀饭/煮粥」键，约5分钟后开盖看：水已烧热但还没开，取消程序。","重新按「稀饭」键并预约5小时（睡前操作，时间按自家电饭煲调整）。","早上开盖，绿豆已煮开花。","鲜百合洗净剥瓣、去掉发黑部分，放入锅中再按煮粥键煮10分钟，百合变软即可。","加白砂糖调味，搅匀盛出。"],"tips":["干百合可与绿豆一同下锅；鲜百合最后10分钟放，煮久会化。","原方4碗偏稀，想稠把绿豆加到150g。","免泡豆的关键：水热未开就取消，重新预约慢煮一夜。","明火替代（下厨房 106855912）：大火煮开即关火焖10分钟，重复3次，最后加冰糖。"]},{"n":"牛奶桃胶","en":"Peach Gum with Milk","g":"s","sw":[2,2],"swl":"2 轻甜","taste":"软糯滑润｜奶香、胶质清甜","tags":["软糯","滑润","奶香","清甜"],"notes":[["提示","原方黄冰糖100g；减糖、或2人份把桃胶减半，均属未验证调整。"]],"kf":[["份量","4碗"],["桃胶（干）","40g"],["清水","930ml"],["炖制","25+15分钟"]],"ing":[["",[["干桃胶","40g","泡发后约320g"],["黄冰糖","100g","原方「适量」，作者用100g"],["纯牛奶","适量","每碗约100–150ml"],["清水","930ml","桃胶:水≈1:3"]]]],"steps":["桃胶放滤水盆，大颗粒掰开，泡足一夜（12小时以上），水量加足，泡到完全没有硬芯。","泡好后挑去杂质，冲洗滤干（40g干品泡发后约320g，够4人）。","小奶锅放桃胶、黄冰糖，加清水930ml（桃胶=1、水=3，水多不易扑锅）。","盖盖开最小火，炖至沸腾后继续炖25分钟，关火。","离火加盖焖20分钟。","再开最小火炖15分钟即完成。","盛到碗里，倒入纯牛奶即食；可加椰浆、蜜红豆、水果丁。"],"tips":["泡到完全没有硬芯再炖，否则煮不熟、影响口感。","水按桃胶1:3，多些不容易扑锅。","冰糖在炖时一起放够，更入味。","先炖桃胶、后加牛奶：作者认为牛奶久炖会盖掉桃胶清香，牛奶不必再煮。"]},{"n":"银耳莲子羹","en":"Snow Fungus and Lotus Seed Soup","g":"s","sw":[2,2],"swl":"2 轻甜","taste":"浓稠滑润｜银耳胶质、莲子粉糯","tags":["滑润","浓稠","银耳胶质","莲子清香"],"notes":[["提示","原方莲子、百合、桂圆、红枣、枸杞、冰糖均写「适量」，括号内克重为常见折算，未验证。"]],"kf":[["银耳","大半朵"],["水比","1:5"],["出胶","约30分钟"],["苏打水","1瓶"]],"ing":[["",[["银耳","大半朵","干约15g，温水泡1–2小时"],["莲子","适量","约20g，泡好"],["百合","适量","约15g，泡好"],["桂圆","适量","约10g"],["红枣","适量","4–5颗"],["枸杞","适量","最后1分钟放"],["冰糖","适量","约25g"],["清水","约1000ml","银耳:水不低于1:5"],["苏打水","1瓶","气泡苏打水，替换其中一份水"]]]],"steps":["银耳温水泡发1–2小时；莲子、百合也泡好备用。","银耳泡发后手撕成小块（越小越好），加面粉抓洗后冲净。","锅中加水（银耳与水的比例不低于1:5，其中一份水换成气泡苏打水），放入银耳。","大火煮沸后用勺不停搅拌5分钟，再转小火。","加入泡好的莲子、百合，小火煮至出胶（约30分钟），期间勤搅有助出胶。","出胶后加桂圆、红枣和冰糖煮10分钟。","放入枸杞再煮1分钟即可。"],"tips":["银耳撕得越小越容易出胶；加面粉抓洗更干净。","银耳:水不低于1:5；一份水换成气泡苏打水是原方的出胶技巧。","大火煮沸后连续搅5分钟，再转小火慢煮。","冷水泡发、莲子去芯、水一次加够；关火后余温焖半小时更稠（下厨房 100402105 小贴士）。"]},{"n":"冰糖炖雪梨","en":"Steamed Pear with Rock Sugar","g":"s","sw":[2,2],"swl":"2 轻甜","taste":"软糯多汁｜梨清甜、温润","tags":["软糯","多汁","梨清甜","温润"],"notes":[["提示","原方用梨2个、冰糖20g；只做1个时冰糖约10g（未验证调整）。"],["提示","想加川贝粉属额外添加、非原方：仅干咳少痰适用，风寒咳嗽（痰白稀、怕冷）不宜，不确定不加。"]],"kf":[["份量","2个梨"],["冰糖","20g"],["枸杞","10粒"],["蒸制","40分钟"]],"ing":[["",[["雪梨","2个","洗净削皮"],["冰糖","20g","可按口味减"],["枸杞","10粒","出锅前放"],["清水","适量","倒入梨中没过冰糖"]]]],"steps":["雪梨洗净削皮，用小刀掏空果壳（再用小勺刮净）。","倒入冰糖，加水没过冰糖。","放入小碗，盖上梨盖。","蒸锅水开上气后，小火隔水蒸40分钟，至果肉熟透、冰糖完全融化。","出锅前加入枸杞，盖盖焖1分钟即可。"],"tips":["梨本身清甜，冰糖量可按个人口味减。","果壳要掏干净，先小刀再小勺。","隔水蒸40分钟，果肉才松软、汁水才多。"]},{"n":"桂花酸梅汤","en":"Osmanthus Sour Plum Drink","g":"s","sw":[2,3],"swl":"2–3 轻甜至适中","taste":"酸甜生津、冰爽｜乌梅烟熏香、桂花香","tags":["清爽","酸甘","乌梅烟熏","桂花香"],"notes":[["提示","原方黄冰糖、蜂蜜写「一大块 / 适量」，克重为参考值，未验证。"]],"kf":[["水","1500ml"],["乌梅","35–40g"],["浸泡","隔夜"],["煮制","养生壶甜品模式"]],"ing":[["",[["乌梅","12颗","35–40g"],["山楂","一小把","20–25g"],["陈皮","一小撮",""],["桑葚","一小撮",""],["甘草","1片","每1500ml"],["洛神花","4–5朵",""],["桂花","一小撮","煮好后再撒"],["黄冰糖","一大块","约60–80g，最后10分钟放"],["水","1500ml",""],["蜂蜜","适量","放凉后按口味加"]]]],"steps":["除桂花、冰糖外的固体食材用水冲净，加小半碗水，放冰箱泡一晚。","连食材带水倒入养生壶，加水至1500mL刻度，选甜品模式；剩约10分钟时放入一大块冰糖。","煮好滤出，撒一把干桂花；放凉后按口味加蜂蜜调甜。","剩余材料可再加水煮一壶，另加一片甘草，其余同第一壶。"],"tips":["冰镇别用普通水冰块（化了会稀释）；用酸梅汤自己冻的冰块。","甘草每1500ml只放1片，多了有药味。","食材先泡一晚再煮，出味更足。","冷藏保存不超过3天（下厨房 106476956 小贴士）。"]},{"n":"蜂蜜柚子茶","en":"Honey Pomelo Tea","g":"s","sw":[3,3],"swl":"3 适中（冲淡后更低）","taste":"酸甜微苦、清润｜柚皮香、蜂蜜甜","tags":["粘稠","清润","柚香微苦","蜂蜜甜"],"notes":[["提示","原方用料写「适量」，用量按1个柚子（约1kg）折算；蜂蜜150g比常见配方（500g）少，属低甜调整，未验证。"]],"kf":[["柚子","1个"],["冰糖","150g"],["蜂蜜","150g"],["熬煮","约1小时"]],"ing":[["",[["红心柚子","1个","约1kg"],["冰糖","150g",""],["蜂蜜","150g","放凉后加"],["食盐","适量","搓洗表皮＋泡皮丝"],["清水","200ml",""]]]],"steps":["柚子用食盐搓洗表面，冲净；从顶端向下划刀剥下柚子皮。","去掉白色部分（越薄越好），切细丝，用盐水泡20分钟去苦涩。","柚子肉去掉白膜，掰成小块。","锅中放柚子皮和冰糖，加清水大火烧开，小火煮约10分钟。","加入柚子肉，小火慢煮约1小时，至汤汁浓稠。","放凉后加蜂蜜搅匀，装罐冷藏。"],"tips":["白瓤去得越干净越不苦；柚皮丝先用盐水泡20分钟。","蜂蜜要等完全放凉再加，高温会发酸。","熬到浓稠即可，凉了还会更稠；冲饮兑温水。","剩下的柚子皮可做柚皮糖（原方附带做法）。"]},{"n":"香草冰淇淋","en":"Vanilla Ice Cream","g":"b","sw":[4,4],"swl":"4 偏甜","taste":"丝滑绵密、冰凉｜香草奶脂","tags":["丝滑","绵密","冰凉","香草奶脂"],"notes":[["提示","高甜例外：明确喜欢。"]],"brand":"无固定品牌","origin":"欧洲（现代冰淇淋定型于意大利，香草流行于法、英）","texture":"丝滑、绵密、冰凉，香草奶脂香"},{"n":"抹茶冰淇淋","en":"Matcha Ice Cream","g":"b","sw":[3,3],"swl":"3 适中","taste":"丝滑绵密｜抹茶微苦","tags":["丝滑","绵密","冰凉","抹茶微苦"],"notes":[],"brand":"无固定品牌","origin":"日本（宇治抹茶）","texture":"丝滑绵密、冰凉，微苦回甘"},{"n":"梦龙","en":"Magnum","g":"b","sw":[4,4],"swl":"4 偏甜","taste":"外脆内绵密、冰凉｜巧克力/香草","tags":["外脆","内绵密","冰凉","巧克力","香草"],"notes":[["提示","高甜例外：明确喜欢；香草/巧克力两口味合计 1 款。"]],"brand":"梦龙（Magnum）","origin":"英国（1989 年和路雪推出；另有丹麦 Frisko 研发说，比利时巧克力脆层）","texture":"外层脆硬巧克力壳、内里绵密冰淇淋"},{"n":"70–85% 低糖黑巧块","en":"Dark Chocolate","g":"b","sw":[2,2],"swl":"2 轻甜","taste":"醇厚致密、入口即化｜可可微苦","tags":["醇厚","致密","入口即化","可可微苦"],"notes":[],"brand":"无固定品牌","origin":"可可豆原产南美，黑巧工艺成熟于欧洲（瑞士、比利时）","texture":"醇厚致密、入口即化、微苦回甘"},{"n":"陈皮黑芝麻糊","en":"Black Sesame Paste with Tangerine Peel","g":"b","sw":[3,3],"swl":"3 适中","taste":"绵密醇厚｜芝麻焦香、陈皮回甘","tags":["绵密","醇厚","芝麻焦香","陈皮回甘"],"notes":[],"brand":"无固定品牌","origin":"中国广东/港澳（广式「二沙三糊」之一）","texture":"绵密醇厚、乌黑发亮，炒芝麻焦香带陈皮回甘"},{"n":"宇治金时","en":"Uji Kintoki","g":"b","sw":[3,3],"swl":"3 适中","taste":"冰爽软糯｜抹茶微苦、红豆","tags":["冰爽","软糯","抹茶微苦","红豆"],"notes":[],"brand":"无固定品牌","origin":"日本（京都宇治抹茶 + 金时红豆）","texture":"冰爽，抹茶微苦回甘配红豆绵沙，常佐白玉"},{"n":"草莓大福","en":"Strawberry Daifuku","g":"b","sw":[3,3],"swl":"3 适中","taste":"软糯弹韧｜豆沙、草莓酸甜","tags":["软糯","弹韧","豆沙","草莓酸甜"],"notes":[],"brand":"无固定品牌","origin":"日本（和菓子，草莓季代表）","texture":"糯米皮软糯弹韧，豆沙绵密，草莓多汁酸甜"},{"n":"抹茶蛋糕（布歌东京）","en":"Matcha Cake (Mvuke Tokyo)","g":"b","sw":[3,3],"swl":"3 适中","taste":"绵密细腻、层次分明｜抹茶微苦","tags":["绵密细腻","层次分明","抹茶微苦"],"notes":[["提示","原美食清单「甜品烘焙」条目，已移入甜品页。"]],"brand":"布歌东京（Mvuke Tokyo）","origin":"日本（日式甜品品牌，门店现制）","texture":"招牌抹茶千层／慕斯，奶油轻盈、抹茶回甘"},{"n":"瑞士卷（盒马 / Ole'）","en":"Swiss Roll","g":"b","sw":[3,3],"swl":"3 适中","taste":"蛋糕体绵软、奶油轻盈｜蛋奶香","tags":["蛋糕体绵软","奶油轻盈","蛋奶香"],"notes":[["提示","原美食清单「甜品烘焙」条目，已移入甜品页；盒马、Ole' 为购买渠道。"]],"brand":"盒马 / Ole'","origin":"欧洲（瑞士卷，海绵蛋糕卷奶油）","texture":"蛋糕体绵软湿润，奶油夹心清甜"},{"n":"白玉卷（Ole'）","en":"Baiyu Roll","g":"b","sw":[3,3],"swl":"3 适中","taste":"外皮软糯Q弹、内里冰凉｜米香","tags":["外皮软糯Q弹","内里冰凉","米香"],"notes":[["提示","原美食清单「甜品烘焙」条目，已移入甜品页；Ole' 为购买渠道。"]],"brand":"Ole'","origin":"日本（白玉粉／糯米皮包裹奶油）","texture":"糯米皮软糯有嚼劲，奶油馅冰凉"},{"n":"可颂（Croissant）","en":"Croissant","g":"b","sw":[3,3],"swl":"3 适中","taste":"外层酥脆掉渣、内里蜂窝柔软｜黄油香","tags":["外层酥脆掉渣","内里蜂窝柔软","黄油香"],"notes":[["提示","原美食清单「甜品烘焙」条目，已移入甜品页；备注「算入面包类」。"]],"brand":"面包店现烤","origin":"奥地利起源、法国定型（法式酥皮面包）","texture":"层层起酥、外脆内软，黄油香重"},{"n":"贝果（Bagel）","en":"Bagel","g":"b","sw":[2,2],"swl":"2 轻甜","taste":"外皮韧、内里紧实有嚼劲｜麦香","tags":["外皮韧","内里紧实有嚼劲","麦香"],"notes":[["提示","原美食清单「甜品烘焙」条目，已移入甜品页；备注「提到算面包，未明确评价」。"]],"brand":"面包店现烤","origin":"波兰起源、纽约流行（先煮后烤的圆面包）","texture":"外皮微韧、组织紧实，原味偏淡"},{"n":"玫瑰饼","en":"Rose Pastry","g":"b","sw":[3,3],"swl":"3 适中","taste":"酥皮掉渣、内馅香甜｜玫瑰花香","tags":["酥皮掉渣","内馅香甜","玫瑰花香"],"notes":[["提示","原美食清单「甜品烘焙」条目，已移入甜品页；品牌按常见鲜花饼品牌补「嘉华」。"]],"brand":"嘉华（云南鲜花饼）","origin":"中国云南（昆明／丽江，鲜花饼）","texture":"千层酥皮、玫瑰糖馅，花香浓甜"},{"n":"梅花糕","en":"Plum Blossom Cake","g":"b","sw":[3,4],"swl":"3–4 适中偏甜","taste":"外皮微脆、内里软糯｜豆沙红枣甜","tags":["外皮微脆","内里软糯","豆沙红枣甜"],"notes":[["提示","原美食清单「甜品烘焙」条目，已移入甜品页；备注「路边小吃，喜欢」。"]],"brand":"街头现做（南京／苏州）","origin":"中国江苏南京、苏州（路边小吃）","texture":"模具烤成梅花形，外脆内糯、豆沙流心"},{"n":"藕粉","en":"Lotus Root Starch","g":"b","sw":[2,2],"swl":"2 轻甜","taste":"冲成透明糊状、顺滑｜藕香清甜","tags":["冲成透明糊状","顺滑","藕香清甜"],"notes":[["提示","原美食清单「甜品烘焙」条目，已移入甜品页；备注「喜欢；但不喜欢很甜的藕（菜藕）」，冲调时少糖。"]],"brand":"袋装藕粉（湖北）","origin":"中国湖北（洪湖／汉川）","texture":"热水冲调成半透明糊，顺滑微甜"},{"n":"海南清补凉","en":"Hainan Qingbuliang","g":"b","sw":[3,3],"swl":"3 适中","taste":"冰爽、配料丰富｜椰奶甜、豆香","tags":["冰爽","配料丰富","椰奶甜","豆香"],"notes":[["提示","原美食清单「甜品烘焙」条目，已移入甜品页。"]],"brand":"海南本地糖水铺","origin":"中国海南（海口／三亚）","texture":"椰奶或糖水打底，配红豆、绿豆、薏米、芋头、西瓜等"},{"n":"云南乳扇","en":"Yunnan Rushan","g":"b","sw":[2,2],"swl":"2 轻甜","taste":"烤后酥脆、生吃柔韧｜奶香微酸","tags":["烤后酥脆","生吃柔韧","奶香微酸"],"notes":[["提示","原美食清单「甜品烘焙」条目，已移入甜品页；备注「云南人表演吃法，未明确喜欢」。"]],"brand":"云南特产（大理白族）","origin":"中国云南大理（白族乳扇）","texture":"牛奶制成薄片，烤后酥脆、带玫瑰酱吃"}]};
+  const ITEMS = DS.items;
+  const BY_NAME = new Map(ITEMS.map(x => [x.n, x]));
+  const PREFIX = "甜品_";
+  const NOT_BUY = new Set(["清水", "凉白开", "凉水", "水", "温水", "冰块", "食盐"]);
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const st = { type: "all", sweet: "all", taste: "all", craft: "all", ing: "all", picked: "all", q: "" };
+
+  const FILTERS = [
+    ["type", "类型", [["all", "全部"], ["selfMade", "自制"], ["bought", "外购"]]],
+    ["sweet", "甜度", [["all", "全部"], ["1-2", "1–2 微甜"], ["2-3", "2–3 轻甜至适中"], ["3", "3 适中"], ["3-4", "3–4 适中偏甜"], ["4-5", "4–5 偏甜"]]],
+    ["taste", "口感", [["all", "全部"], ["soft", "绵软蓬松"], ["smooth", "绵密丝滑"], ["icy", "冰爽"], ["chewy", "软糯"], ["crisp", "酥脆"], ["fresh", "清爽微酸"], ["rich", "醇厚微苦"]]],
+    ["craft", "工艺", [["all", "全部"], ["bake", "烘焙"], ["stew", "蒸煮"], ["pan", "煎制"], ["chill", "冷藏定型"], ["drink", "冲调"]]],
+    ["ing", "食材", [["all", "全部"], ["dairy", "蛋奶"], ["cocoa", "巧克力"], ["matcha", "抹茶"], ["bean", "豆类坚果"], ["fruit", "水果"], ["flour", "米面"]]],
+    ["picked", "食谱", [["all", "全部"], ["yes", "已入食谱"], ["no", "未入食谱"]]]
+  ];
+  const TASTE_RE = {
+    soft: /绵软|蓬松|松软|空气感|湿润|层叠/,
+    smooth: /绵密|丝滑|滑润|嫩滑|细腻|入口即化|绵滑|弹润|滑嫩/,
+    icy: /冰爽|冰凉|清凉|雪芭|冰淇淋|冰镇/,
+    chewy: /软糯|弹韧|糯米|糯|白玉|大福/,
+    crisp: /酥脆|外酥|外脆|起酥|焦香|脆皮|酥皮/,
+    fresh: /微酸|果酸|清爽|柠檬|柑橘|莓果|酸奶/,
+    rich: /醇厚|微苦|可可|抹茶|焦糖|咖啡|黑巧/
+  };
+  const ING_RE = {
+    dairy: /鸡蛋|蛋黄|蛋白|牛奶|淡奶油|奶油|黄油|奶酪|芝士|酸奶|奶皮|乳/,
+    cocoa: /巧克力|可可|黑巧|甘纳许|梦龙/,
+    matcha: /抹茶|宇治/,
+    bean: /红豆|绿豆|豆沙|赤豆|芝麻|花生|核桃|莲子|桂花/,
+    fruit: /草莓|柠檬|橙|西柚|莓|雪梨|柚子|梅|椰|水果|玫瑰|蜂蜜|陈皮/,
+    flour: /低筋面粉|面粉|糯米|大米|米酒|酒酿|藕粉|淀粉|面包|可颂|贝果|铜锣烧|白玉/
+  };
+
+  /* ---------- 筛选 ---------- */
+  function sweetHit(it){
+    const lo = it.sw[0], hi = it.sw[1];
+    if (st.sweet === "1-2") return hi <= 2;
+    if (st.sweet === "2-3") return lo <= 2 && hi === 3;
+    if (st.sweet === "3") return lo === 3 && hi === 3;
+    if (st.sweet === "3-4") return lo <= 3 && hi >= 4;
+    if (st.sweet === "4-5") return lo >= 4;
+    return true;
+  }
+  function craftOf(it){
+    if (it.g === "b") return "外购";
+    const kf = it.kf.map(k => k[0] + " " + k[1]).join(" ");
+    const keys = it.kf.map(k => k[0]).join(" ");
+    const steps = it.steps.join(" ");
+    if (/烤箱|烘烤|水浴|同日式轻乳酪/.test(kf)) return "bake";
+    if (/煎制|翻面|Pancake|舒芙蕾|铜锣烧|千层/i.test(kf + " " + it.n)) return "pan";
+    if (/冷藏|冷冻/.test(keys) && !/蒸制|炖煮|煮豆|炖制|熬煮|煮制/.test(keys)) return "chill";
+    if (/蒸制|炖煮|煮豆|炖制|熬煮|煮制|出胶|浸泡|火候/.test(keys)) return "stew";
+    if (/煮|炖|蒸|熬/.test(steps)) return "stew";
+    if (/泡一下水|压出汁|冲调/.test(steps)) return "drink";
+    return "";
+  }
+  function filterText(it){
+    return [it.n, it.en, it.taste, it.tags.join(" "), it.notes.map(n => n.join(" ")).join(" ")].join(" ") + " " + hay(it);
+  }
+  function hay(it){
+    const c = [it.n, it.en, it.taste, it.tags.join(" ")];
+    if (it.g === "s"){
+      c.push(it.kf.map(k => k.join(" ")).join(" "));
+      c.push(it.ing.map(g => g[1].map(x => x.join(" ")).join(" ")).join(" "));
+      c.push(it.steps.join(" "), it.tips.join(" "));
+    } else {
+      c.push(it.brand || "", it.origin || "", it.texture || "");
+    }
+    c.push(it.notes.map(n => n.join(" ")).join(" "));
+    return c.join(" ").toLowerCase();
+  }
+  function hit(it){
+    if (st.type !== "all" && it.g !== (st.type === "selfMade" ? "s" : "b")) return false;
+    if (!sweetHit(it)) return false;
+    const txt = filterText(it);
+    if (st.taste !== "all" && !TASTE_RE[st.taste].test(txt)) return false;
+    if (st.craft !== "all" && craftOf(it) !== st.craft) return false;
+    if (st.ing !== "all" && !ING_RE[st.ing].test(txt)) return false;
+    if (st.picked !== "all"){
+      const on = typeof weekly !== "undefined" && weekly.has(PREFIX + it.n);
+      if ((st.picked === "yes") !== on) return false;
+    }
+    const q = st.q.trim().toLowerCase();
+    return !q || txt.toLowerCase().includes(q);
+  }
+
+  /* ---------- 卡片 ---------- */
+  function ingList(it){
+    /* 同名配料跨分组出现（如慕斯的淡奶油：慕斯糊 200g + 饰面 80g）时合并用量，避免采购清单漏克重 */
+    const map = new Map();
+    it.ing.forEach(g => g[1].forEach(x => {
+      if (!map.has(x[0])) map.set(x[0], []);
+      map.get(x[0]).push(x[1]);
+    }));
+    return [...map.entries()].map(([n, arr]) => [n, arr.join(" + ")]);
+  }
+  function ingPreview(it){
+    if (it.g === "b") return "<em>配料：</em>整件外购";
+    const all = ingList(it);
+    const head = all.slice(0, 4).map(x => esc(x[0]) + " " + esc(x[1])).join("、");
+    return "<em>配料：</em>" + head + (all.length > 4 ? " 等 " + all.length + " 样" : "");
+  }
+  function cardHtml(it, i){
+    const picked = typeof weekly !== "undefined" && weekly.has(PREFIX + it.n);
+    const ex = !!it.ex;
+    const swCls = it.sw[1] >= 4 ? "mid" : "hi";
+    const kind = it.g === "s" ? '<span class="b love">自制</span>' : '<span class="b ready">外购</span>';
+    /* 品牌标签：外购有固定品牌时标「品牌：…」；自制可外购的（双皮奶）标「外购品牌：…」 */
+    let brandTag = "";
+    if (it.g === "b" && it.brand && it.brand !== "无固定品牌") brandTag = '<span class="b ds-brand">品牌：' + esc(it.brand) + "</span>";
+    if (it.g === "s" && it.ob) brandTag = '<span class="b ds-brand">外购品牌：' + esc(it.ob) + "</span>";
+    const tags = it.tags.slice(0, 4).map(t => '<span class="b">' + esc(t) + "</span>").join("");
+    let meta = "";
+    if (it.g === "s"){
+      meta = it.kf.slice(0, 3).map(k => '<span class="fr-k">' + esc(k[0]) + "</span> <b>" + esc(k[1]) + "</b>").join(" ｜ ");
+    } else {
+      meta = (it.brand ? '<span class="fr-k">品牌</span> <b>' + esc(it.brand) + "</b><br>" : "") +
+             '<span class="fr-k">原产地</span> ' + esc(it.origin || "—");
+    }
+    const act = ex
+      ? '<span class="fr-tag ex">不吃</span>'
+      : '<button type="button" class="fr-pick' + (picked ? " on" : "") + '" data-ds-pick="' + esc(PREFIX + it.n) + '" title="加入 / 移出每周食谱" aria-label="加入每周食谱">' + (picked ? "✓" : "+") + "</button>";
+    return '<div class="fr-card ds-card' + (ex ? " ds-ex" : "") + '" data-ds-card="' + esc(it.n) + '" tabindex="0" role="button" aria-label="查看 ' + esc(it.n) + ' 卡片" style="transition-delay:' + Math.min(i * 18, 220) + 'ms">' +
+      '<div class="fr-top"><div class="fr-name">' + esc(it.n) + (it.en ? '<span class="fr-sub2">' + esc(it.en) + "</span>" : "") + "</div>" +
+      '<div class="fr-acts"><span class="fr-tag ' + swCls + '">🍬 ' + esc(it.swl) + "</span>" + act + "</div></div>" +
+      '<div class="ds-badges">' + kind + brandTag + tags + "</div>" +
+      '<div class="fr-meta">' + meta + "</div>" +
+      '<div class="fr-tip ds-ing-pv">' + ingPreview(it) + "</div>" +
+      "</div>";
+  }
+
+  function render(){
+    const rows = ITEMS.filter(hit);
+    const self = rows.filter(x => x.g === "s");
+    const buy = rows.filter(x => x.g === "b");
+    $("dsFilters").innerHTML = FILTERS.map(([key, label, opts]) =>
+      '<div class="ds-group"><span class="fr-lab">' + label + '</span><div class="fr-line">' +
+      opts.map(([val, text]) => '<button type="button" class="fr-chip' + (st[key] === val ? " on" : "") + '" data-df="' + key + '" data-dv="' + val + '">' + text + "</button>").join("") +
+      "</div></div>").join("");
+    $("dsCount").textContent = "当前显示 " + rows.length + " 项（自制 " + self.length + " ／ 外购 " + buy.length + "）";
+    let html = "";
+    if (!rows.length) html = '<div class="empty">没有匹配的甜品</div>';
+    if (self.length) html += '<div class="region">自制<small>' + self.length + " 道</small></div><div class=\"fr-grid\">" + self.map(cardHtml).join("") + "</div>";
+    if (buy.length) html += '<div class="region">外购<small>' + buy.length + " 道</small></div><div class=\"fr-grid\">" + buy.map(cardHtml).join("") + "</div>";
+    $("dsList").innerHTML = html;
+  }
+
+  /* ---------- 弹窗（复用 #dishDialog） ---------- */
+  function showDialog(title, html){
+    const dlg = $("dishDialog");
+    if (!dlg) return;
+    $("dishDlgTitle").textContent = title;
+    $("dishDlgBody").innerHTML = html;
+    dlg.classList.add("ds-open");
+    if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+    dlg.scrollTop = 0;
+  }
+  function openDessertDialog(name){
+    const it = BY_NAME.get(name);
+    if (!it) return;
+    let b = '<div class="ds-dlg"><div class="ds-dlg-top">' +
+      '<span class="b ' + (it.g === "s" ? "love" : "ready") + '">' + (it.g === "s" ? "自制" : "外购") + "</span>" +
+      '<span class="b">🍬 ' + esc(it.swl) + "</span>" +
+      it.tags.map(t => '<span class="b">' + esc(t) + "</span>").join("") + "</div>";
+    if (it.g === "s"){
+      if (it.kf.length) b += '<div class="ds-kf">' + it.kf.map(k => "<span><em>" + esc(k[0]) + "</em>" + esc(k[1]) + "</span>").join("") + "</div>";
+      if (it.ob) b += '<h4 class="ds-h">外购品牌</h4><p class="ds-p">' + esc(it.ob) + "</p>";
+      b += '<h4 class="ds-h">材料</h4><div class="ds-ings">';
+      it.ing.forEach(g => {
+        if (g[0]) b += '<div class="ds-grp">' + esc(g[0]) + "</div>";
+        g[1].forEach(x => {
+          b += '<div class="ds-ing-row"><span class="nm">' + esc(x[0]) + '</span><span class="amt">' + esc(x[1]) + "</span>" + (x[2] ? '<span class="nt">' + esc(x[2]) + "</span>" : "") + "</div>";
+        });
+      });
+      b += "</div>";
+      b += '<h4 class="ds-h">做法</h4><ol class="ds-steps">' + it.steps.map(s => "<li>" + esc(s) + "</li>").join("") + "</ol>";
+      if (it.tips.length){
+        b += '<h4 class="ds-h">制作要点</h4>';
+        if (it.ti) b += '<p class="ds-tips-intro">' + esc(it.ti) + "</p>";
+        b += '<ol class="ds-tips">' + it.tips.map(s => "<li>" + esc(s) + "</li>").join("") + "</ol>";
+      }
+    } else {
+      b += '<h4 class="ds-h">品牌</h4><p class="ds-p">' + esc(it.brand || "无固定品牌") + "</p>";
+      b += '<h4 class="ds-h">配料</h4><p class="ds-p">整件外购</p>';
+      b += '<h4 class="ds-h">原产地</h4><p class="ds-p">' + esc(it.origin || "—") + "</p>";
+      b += '<h4 class="ds-h">口感</h4><p class="ds-p">' + esc(it.texture || "—") + "</p>";
+    }
+    if (it.notes.length) b += '<div class="ds-notes">' + it.notes.map(n => '<div><span class="b nb">' + esc(n[0]) + "</span>" + esc(n[1]) + "</div>").join("") + "</div>";
+    b += "</div>";
+    showDialog(it.n + (it.en ? " " + it.en : ""), b);
+  }
+  function openFruitDialog(name){
+    const fv = window.__fruitView;
+    const d = fv && fv.data ? fv.data.find(x => x.n === name) : null;
+    if (!d) return;
+    const range = fv.range ? fv.range(d.m) : d.best;
+    const b = '<div class="ds-dlg"><div class="ds-dlg-top"><span class="b love">应季</span><span class="b">' + esc(range) + '</span><span class="b">' + (d.p === "高" ? "量大平价" : "适度溢价") + '</span></div>' +
+      '<h4 class="ds-h">推荐期</h4><p class="ds-p">' + esc(d.best) + "</p>" +
+      '<h4 class="ds-h">产地</h4><p class="ds-p">' + esc(d.o) + "</p>" +
+      '<h4 class="ds-h">价格</h4><p class="ds-p">产地/批发 ' + esc(d.wb) + (d.wb.includes("元/") ? "" : " 元/斤") + "<br>零售 " + esc(d.rt) + (d.rt.includes("元/") ? "" : " 元/斤") + "</p>" +
+      '<h4 class="ds-h">挑选提示</h4><p class="ds-p">' + esc(d.tip) + "</p></div>";
+    showDialog(d.n + (d.s ? " " + d.s : ""), b);
+  }
+
+  /* ---------- 每周食谱：甜品组（仿水果组注入 #wkShop） ---------- */
+  let dsBusy = false;
+  function syncPick(){
+    if (typeof weekly === "undefined") return;
+    document.querySelectorAll("#dsList [data-ds-pick]").forEach(b => {
+      const on = weekly.has(b.dataset.dsPick);
+      b.classList.toggle("on", on);
+      b.textContent = on ? "✓" : "+";
+    });
+  }
+  /* 同名原料跨甜品合并：同单位数值相加，无法相加的量词原样去重保留 */
+  const AMT_RE = /^约?\s*(\d+(?:\.\d+)?)\s*(g|ml|L|个|片|勺|小勺|颗|粒|块|根|条|包|瓶|杯|tbsp|tsp)$/i;
+  function mergeAmt(parts){
+    const sums = new Map(), rest = [];
+    parts.forEach(p => {
+      const m = String(p).trim().match(AMT_RE);
+      if (m){
+        const u = m[2].toLowerCase();
+        sums.set(u, (sums.get(u) || 0) + parseFloat(m[1]));
+      } else if (p && !rest.includes(p)) rest.push(p);
+    });
+    const fmt = n => Number.isInteger(n) ? String(n) : String(+n.toFixed(1));
+    return [...sums.entries()].map(([u, n]) => fmt(n) + u).concat(rest).join(" + ");
+  }
+  function dsShopHtml(){
+    if (typeof weekly === "undefined") return "";
+    const sel = ITEMS.filter(it => weekly.has(PREFIX + it.n) && !it.ex);
+    if (!sel.length) return "";
+    const titles = sel.map(it =>
+      '<button type="button" class="ds-shop-title" data-ds-name="' + esc(it.n) + '" title="查看卡片">' + esc(it.n) + "</button>").join("");
+    const amtMap = new Map();
+    sel.filter(it => it.g === "s").forEach(it => {
+      ingList(it).forEach(([n, amt]) => {
+        if (NOT_BUY.has(n)) return;
+        if (!amtMap.has(n)) amtMap.set(n, []);
+        amtMap.get(n).push(...String(amt).split(/\s*\+\s*/).filter(Boolean));
+      });
+    });
+    const items = sel.filter(it => it.g === "b").map(it => {
+      const key = PREFIX + it.n, isB = bought.has(key);
+      return '<span class="wk-item ds-shop-item' + (isB ? " bought" : "") + '">' +
+        '<i class="buy" data-ing="' + esc(key) + '" title="标记已买">' + (isB ? "✓" : "") + "</i>" +
+        '<b class="ds-shop-name">' + esc(it.n) + "</b>" +
+        (it.brand && it.brand !== "无固定品牌" && !it.brand.startsWith(it.n) ? '<i class="ds-shop-brand">' + esc(it.brand) + "</i>" : "") + "</span>";
+    });
+    [...amtMap.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], "zh")).forEach(([n, parts]) => {
+      const isB = bought.has(n);
+      items.push('<span class="wk-item ds-ing-item' + (isB ? " bought" : "") + '"><i class="buy" data-ing="' + esc(n) + '" title="标记已买">' + (isB ? "✓" : "") + "</i>" +
+        "<b>" + esc(n) + " <em>" + esc(mergeAmt(parts)) + "</em></b></span>");
+    });
+    const sig = sel.map(it => it.n).join("|") + "#" + (typeof bought !== "undefined" ? bought.size : 0);
+    return '<div class="wk-cat ds-shop-cat" id="dsShopCat" data-sig="' + esc(sig) + '"><h4>甜品</h4>' +
+      '<div class="wk-items ds-shop-names">' + titles + "</div>" +
+      '<div class="wk-items">' + items.join("") + "</div></div>";
+  }
+  function dsShopInject(){
+    const host = $("wkShop");
+    if (!host) return;
+    const old = $("dsShopCat");
+    const html = dsShopHtml();
+    if (!html){
+      if (old){ dsBusy = true; old.remove(); dsBusy = false; }
+      syncPick();
+      return;
+    }
+    const sig = (html.match(/data-sig="([^"]+)"/) || [])[1] || "";
+    if (old && old.dataset.sig === sig){ syncPick(); return; }
+    dsBusy = true;
+    if (old) old.remove();
+    host.insertAdjacentHTML("beforeend", html);
+    dsBusy = false;
+    syncPick();
+  }
+
+  /* ---------- 事件 ---------- */
+  $("dsList").addEventListener("click", e => {
+    const pick = e.target.closest("[data-ds-pick]");
+    if (pick){
+      if (typeof weekly === "undefined") return;
+      const k = pick.dataset.dsPick;
+      weekly.has(k) ? weekly.delete(k) : weekly.add(k);
+      if (typeof saveWeekly === "function") saveWeekly();
+      dsShopInject();
+      if (st.picked !== "all") render();
+      return;
+    }
+    const card = e.target.closest("[data-ds-card]");
+    if (card) openDessertDialog(card.dataset.dsCard);
+  });
+  $("dsList").addEventListener("keydown", e => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const card = e.target.closest("[data-ds-card]");
+    if (!card || e.target.closest("[data-ds-pick]")) return;
+    e.preventDefault();
+    openDessertDialog(card.dataset.dsCard);
+  });
+  $("dsFilters").addEventListener("click", e => {
+    const b = e.target.closest("[data-df]"); if (!b) return;
+    st[b.dataset.df] = b.dataset.dv; render();
+  });
+  $("dsReset").addEventListener("click", () => {
+    Object.keys(st).forEach(k => st[k] = "all");
+    st.q = "";
+    $("dsQ").value = "";
+    render();
+  });
+  $("dsQ").addEventListener("input", e => { st.q = e.target.value; render(); });
+  const wkShop = $("wkShop");
+  if (wkShop){
+    wkShop.addEventListener("click", e => {
+      const f = e.target.closest("[data-fr-name]");
+      if (f){ openFruitDialog(f.dataset.frName); return; }
+      const d = e.target.closest("[data-ds-name]");
+      if (d) openDessertDialog(d.dataset.dsName);
+    });
+  }
+  const dishDlg = $("dishDialog");
+  if (dishDlg) dishDlg.addEventListener("close", () => dishDlg.classList.remove("ds-open"));
+
+  /* 侧栏折叠（与水果页一致：窄屏默认收起） */
+  const rail = $("dsRail"), railTitle = $("dsRailTitle");
+  if (rail && railTitle){
+    if (matchMedia("(max-width:700px)").matches) rail.classList.add("collapsed");
+    railTitle.addEventListener("click", () => rail.classList.toggle("collapsed"));
+  }
+
+  /* 旧数据迁移：美食清单里选过的甜品 → 甜品_<名称> */
+  (function migrate(){
+    if (typeof weekly === "undefined") return;
+    const MAP = {"松饼（Pancake）":"美式 Pancake","巴斯克芝士蛋糕（Basque cheesecake）":"巴斯克芝士蛋糕","赤豆小元宵":"酒酿赤豆小元宵","绿豆沙":"百合绿豆汤"};
+    const OLD = ["陈皮红豆沙","松饼（Pancake）","可颂（Croissant）","贝果（Bagel）","巴斯克芝士蛋糕（Basque cheesecake）","藕粉","赤豆小元宵","梅花糕","云南乳扇","玫瑰饼","海南清补凉","葡式蛋挞","抹茶蛋糕（布歌东京）","瑞士卷（盒马 / Ole'）","白玉卷（Ole'）","司康（Scone）","提拉米苏（Tiramisù）","双皮奶","绿豆沙"];
+    let ch = false;
+    OLD.forEach(o => {
+      if (!weekly.has(o)) return;
+      weekly.delete(o); ch = true;
+      const t = BY_NAME.get(MAP[o] || o);
+      if (t && !t.ex) weekly.add(PREFIX + t.n);
+    });
+    if (ch && typeof saveWeekly === "function") saveWeekly();
+  })();
+
+  /* 监听 #wkShop 重绘后自动补回甜品组 */
+  if (typeof MutationObserver !== "undefined"){
+    const host0 = $("wkShop");
+    if (host0) new MutationObserver(() => { if (!dsBusy) dsShopInject(); }).observe(host0, { childList: true });
+  }
+
+  window.__dessertView = { render: render, data: ITEMS };
+  dsShopInject();
+  render();
+})();
 </script>
 
 </body>
