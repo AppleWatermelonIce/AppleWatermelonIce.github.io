@@ -1907,7 +1907,8 @@ function toggleWeekly(name){
 }
 function renderWeekly(){
   const pool=allForWeek(),byName=new Map(pool.map(d=>[d.name,d]));
-  const chosen=[...weekly].map(n=>byName.get(n)).filter(Boolean);
+  const missing=[...weekly].filter(n=>!byName.has(n)&&!/^(甜品_|水果_)/.test(n)); // 甜品_/水果_ 由各自模块渲染，不算缺失
+  const chosen=[...weekly].filter(n=>byName.has(n)).map(n=>byName.get(n));
   const meatCount=chosen.filter(isMeatDish).length;
   const meals=meatCount||chosen.length;
   const wChip=weather.temp!==null
@@ -1916,9 +1917,9 @@ function renderWeekly(){
   document.getElementById("wkSummary").innerHTML=chosen.length
     ?`<span>已选 <b>${chosen.length}</b> 道</span><span>正餐 <b>${meals}</b> 顿</span><span>荤菜 <b>${meatCount}</b> 道</span>${wChip}`
     :wChip;
-  document.getElementById("wkMenu").innerHTML=chosen.length
+  document.getElementById("wkMenu").innerHTML=(chosen.length
     ?chosen.map(d=>`<span class="wk-chip"><button class="wk-name" data-dish-name="${esc(d.name)}" title="查看卡片详情">${esc(d.name)}</button><button class="wk-del" data-del-name="${esc(d.name)}" title="从食谱移除" data-edit>×</button></span>`).join("")
-    :(()=>{let bak=[];try{bak=(JSON.parse(localStorage.getItem(WK_BAK_KEY)||"{}").weekly||[]).filter(n=>byName.has(n))}catch(e){}return bak.length?`<div class="wk-empty">还没有选菜 <button class="wk-restore" id="wkRestore">恢复上次选菜（${bak.length} 道）</button></div>`:`<div class="wk-empty">还没有选菜</div>`})();
+    :(()=>{let bak=[];try{bak=(JSON.parse(localStorage.getItem(WK_BAK_KEY)||"{}").weekly||[]).filter(n=>byName.has(n))}catch(e){}return bak.length?`<div class="wk-empty">还没有选菜 <button class="wk-restore" id="wkRestore">恢复上次选菜（${bak.length} 道）</button></div>`:`<div class="wk-empty">还没有选菜</div>`})())+(missing.length?`<div class="wk-empty">有 ${missing.length} 道未找到：${esc(missing.join("、"))}</div>`:"");
   const lastName=[...lastWeek];
   document.getElementById("wkLast").innerHTML=lastName.length
     ?`<div class="wk-last-head">上周吃过 ${lastName.length} 道</div>`+
@@ -2365,7 +2366,7 @@ const SYNC_GIST="fb9b12401ed47bc62a4eeb5056608086";
 const SYNC_FILE="menu.json";
 const SYNC_SEALED="LXfOzLRvDUGAbObB1m+xdnhJKe1wsNQ4QFsARlxakHd6ZevF9Q+zRHwiOgMSl8ypMDNNDvnbzJJOehSyBHScCtbB9NA=";
 const SYNC_AT_KEY="foodList_syncAt";
-let syncToken="",syncTimer=null,syncBusy=false,syncReady=false;
+let syncToken="",syncTimer=null,syncBusy=false,syncReady=false,syncPending=false;
 async function tokenFrom(pass){
   try{
     if(!window.crypto||!crypto.subtle)return "";
@@ -2403,9 +2404,9 @@ function applySyncData(d){
     if(Array.isArray(d.rejectedSug))rejectedSug=new Set(d.rejectedSug);
     if(Array.isArray(d.dislikedSug))dislikedSug=new Set(d.dislikedSug);
     if(Array.isArray(d.weekly)&&!d.weekly.length&&weekly.size)backupWeekly();
-    if(Array.isArray(d.weekly))weekly=new Set(d.weekly);
+    if(Array.isArray(d.weekly))d.weekly.forEach(x=>weekly.add(x)); // 并集：保留本地已选，不被云端旧版整包覆盖
     if(Array.isArray(d.lastWeek))lastWeek=new Set(d.lastWeek);
-    if(Array.isArray(d.bought))bought=new Set(d.bought);
+    if(Array.isArray(d.bought))d.bought.forEach(x=>bought.add(x)); // 并集：保留本地已勾
     invalidateData();persistAll();render();renderSuggest();renderWeekly();
     return true;
   }catch(e){return false}
@@ -2454,7 +2455,8 @@ function mergeSyncData(d){
   if(Array.isArray(d.lastWeek)&&d.lastWeek.length)lastWeek=new Set(d.lastWeek);
 }
 async function syncPush(){
-  if(!syncToken||syncBusy)return;
+  if(!syncToken)return;
+  if(syncBusy){syncPending=true;return}
   syncBusy=true;setSyncState("loading");
   const at=Date.now();
   try{
@@ -2478,12 +2480,12 @@ async function syncPush(){
     try{localStorage.setItem(SYNC_AT_KEY,String(at))}catch(e){}
     setSyncState("ok");
   }catch(e){setSyncState("fail")}
-  finally{syncBusy=false}
+  finally{syncBusy=false;if(syncPending){syncPending=false;syncPush()}}
 }
 function queueSync(){
   if(!syncReady)return;
   clearTimeout(syncTimer);setSyncState("loading");
-  syncTimer=setTimeout(()=>{syncPush()},700);
+  syncTimer=setTimeout(()=>{syncTimer=null;syncPush()},700);
 }
 async function initSync(pass){
   const t=await tokenFrom(pass);
