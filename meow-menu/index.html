@@ -1909,24 +1909,30 @@ function renderWeekly(){
   const pool=allForWeek(),byName=new Map(pool.map(d=>[d.name,d]));
   const missing=[...weekly].filter(n=>!byName.has(n)&&!/^(甜品_|水果_)/.test(n)); // 甜品_/水果_ 由各自模块渲染，不算缺失
   const chosen=[...weekly].filter(n=>byName.has(n)).map(n=>byName.get(n));
+  const dsSel=[...weekly].filter(n=>n.startsWith("甜品_")).map(n=>n.slice(3));
+  const frSel=[...weekly].filter(n=>n.startsWith("水果_")).map(n=>n.slice(3));
+  const extraChip=(key,label)=>`<span class="wk-chip"><button class="wk-name" data-dish-name="${esc(key)}" title="查看卡片详情">${esc(label)}</button><button class="wk-del" data-del-name="${esc(key)}" title="从食谱移除" data-edit>×</button></span>`;
+  const extraChips=dsSel.map(n=>extraChip("甜品_"+n,n)).join("")+frSel.map(n=>extraChip("水果_"+n,n)).join("");
+  const total=chosen.length+dsSel.length+frSel.length;
   const meatCount=chosen.filter(isMeatDish).length;
   const meals=meatCount||chosen.length;
   const wChip=weather.temp!==null
     ?`<span>${esc(weather.city||"当地")} ${weather.temp}° <b>${esc(weather.season)}季</b></span>`
     :`<span><b>${esc(weather.season)}季</b></span>`;
-  document.getElementById("wkSummary").innerHTML=chosen.length
-    ?`<span>已选 <b>${chosen.length}</b> 道</span><span>正餐 <b>${meals}</b> 顿</span><span>荤菜 <b>${meatCount}</b> 道</span>${wChip}`
+  document.getElementById("wkSummary").innerHTML=total
+    ?`<span>已选 <b>${total}</b> 项</span>${chosen.length?`<span>正餐 <b>${meals}</b> 顿</span><span>荤菜 <b>${meatCount}</b> 道</span>`:""}${dsSel.length?`<span>甜品 <b>${dsSel.length}</b> 道</span>`:""}${frSel.length?`<span>水果 <b>${frSel.length}</b> 种</span>`:""}${wChip}`
     :wChip;
-  document.getElementById("wkMenu").innerHTML=(chosen.length
-    ?chosen.map(d=>`<span class="wk-chip"><button class="wk-name" data-dish-name="${esc(d.name)}" title="查看卡片详情">${esc(d.name)}</button><button class="wk-del" data-del-name="${esc(d.name)}" title="从食谱移除" data-edit>×</button></span>`).join("")
-    :(()=>{let bak=[];try{bak=(JSON.parse(localStorage.getItem(WK_BAK_KEY)||"{}").weekly||[]).filter(n=>byName.has(n))}catch(e){}return bak.length?`<div class="wk-empty">还没有选菜 <button class="wk-restore" id="wkRestore">恢复上次选菜（${bak.length} 道）</button></div>`:`<div class="wk-empty">还没有选菜</div>`})())+(missing.length?`<div class="wk-empty">有 ${missing.length} 道未找到：${esc(missing.join("、"))}</div>`:"");
+  document.getElementById("wkMenu").innerHTML=(total
+    ?chosen.map(d=>`<span class="wk-chip"><button class="wk-name" data-dish-name="${esc(d.name)}" title="查看卡片详情">${esc(d.name)}</button><button class="wk-del" data-del-name="${esc(d.name)}" title="从食谱移除" data-edit>×</button></span>`).join("")+extraChips
+    :(()=>{let bak=[];try{bak=(JSON.parse(localStorage.getItem(WK_BAK_KEY)||"{}").weekly||[]).filter(n=>byName.has(n)||/^(甜品_|水果_)/.test(n))}catch(e){}return bak.length?`<div class="wk-empty">还没有选菜 <button class="wk-restore" id="wkRestore">恢复上次选菜（${bak.length} 道）</button></div>`:`<div class="wk-empty">还没有选菜</div>`})())+(missing.length?`<div class="wk-empty">有 ${missing.length} 道未找到：${esc(missing.join("、"))}</div>`:"");
+  const wkLabel=n=>n.replace(/^(甜品_|水果_)/,"");
   const lastName=[...lastWeek];
   document.getElementById("wkLast").innerHTML=lastName.length
     ?`<div class="wk-last-head">上周吃过 ${lastName.length} 道</div>`+
-      lastName.map(n=>`<button class="wk-last-chip ${weekly.has(n)?"dup":""}" data-dish-name="${esc(n)}" title="查看卡片详情">${esc(n)}</button>`).join("")
+      lastName.map(n=>`<button class="wk-last-chip ${weekly.has(n)?"dup":""}" data-dish-name="${esc(n)}" title="查看卡片详情">${esc(wkLabel(n))}</button>`).join("")
     :``;
   const wkRestoreBtn=document.getElementById("wkRestore");
-  if(wkRestoreBtn)wkRestoreBtn.onclick=()=>{let bak=[];try{bak=JSON.parse(localStorage.getItem(WK_BAK_KEY)||"{}").weekly||[]}catch(e){}bak.forEach(n=>{if(byName.has(n))weekly.add(n)});saveWeekly();render();renderWeekly()};
+  if(wkRestoreBtn)wkRestoreBtn.onclick=()=>{let bak=[];try{bak=JSON.parse(localStorage.getItem(WK_BAK_KEY)||"{}").weekly||[]}catch(e){}bak.forEach(n=>{if(byName.has(n)||/^(甜品_|水果_)/.test(n))weekly.add(n)});saveWeekly();render();renderWeekly()};
   document.querySelectorAll(".wk-del").forEach(b=>b.onclick=()=>{
     if(!requireEdit())return;
     const name=b.dataset.delName;
@@ -2194,11 +2200,17 @@ function openDishDialog(name){
   const dlg=document.getElementById("dishDialog");
   if(typeof dlg.showModal==="function")dlg.showModal();else dlg.setAttribute("open","");
 }
+function openAnyCard(name){
+  if(!name)return;
+  if(name.startsWith("甜品_")){const d=window.__dessertView;if(d&&d.open)d.open(name.slice(3));return}
+  if(name.startsWith("水果_")){const d=window.__dessertView;if(d&&d.openFruit)d.openFruit(name.slice(3));return}
+  openDishDialog(name);
+}
 document.getElementById("wkMenu").onclick=e=>{
-  const b=e.target.closest(".wk-name");if(b)openDishDialog(b.dataset.dishName);
+  const b=e.target.closest(".wk-name");if(b)openAnyCard(b.dataset.dishName);
 };
 document.getElementById("wkLast").onclick=e=>{
-  const b=e.target.closest(".wk-last-chip");if(b)openDishDialog(b.dataset.dishName);
+  const b=e.target.closest(".wk-last-chip");if(b)openAnyCard(b.dataset.dishName);
 };
 document.getElementById("dishDlgClose").onclick=()=>document.getElementById("dishDialog").close();
 document.getElementById("dishDialog").onclick=e=>{if(e.target.id==="dishDialog")document.getElementById("dishDialog").close()};
@@ -3327,7 +3339,7 @@ const TEA_MON = new Date().getMonth() + 1;
     if (host0) new MutationObserver(() => { if (!dsBusy) dsShopInject(); }).observe(host0, { childList: true });
   }
 
-  window.__dessertView = { render: render, data: ITEMS };
+  window.__dessertView = { render: render, data: ITEMS, open: openDessertDialog, openFruit: openFruitDialog };
   dsShopInject();
   render();
 })();
